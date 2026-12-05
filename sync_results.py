@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import getpass
 import os
 import shutil
@@ -17,13 +18,13 @@ MAX_FILE_BYTES = 10 * 1024 * 1024  # 10 MB safety cap for GitHub
 def _resolve_colab_or_env_token() -> str | None:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
-        return token.strip()
+        return token.strip().strip('"').strip("'")
     try:
         from google.colab import userdata  # type: ignore
 
         secret = userdata.get("GITHUB_TOKEN")
         if secret:
-            return secret.strip()
+            return secret.strip().strip('"').strip("'")
     except Exception:
         pass
     return None
@@ -61,6 +62,17 @@ def _run_git(args: list[str], capture: bool = False) -> subprocess.CompletedProc
     )
 
 
+def _has_unpushed_commits(branch: str) -> bool:
+    res = subprocess.run(
+        ["git", "rev-list", "--count", f"origin/{branch}..HEAD"],
+        text=True,
+        capture_output=True,
+    )
+    if res.returncode != 0:
+        return True
+    return int(res.stdout.strip() or "0") > 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Archive experiment logs/plots to results/ and push to GitHub")
     parser.add_argument("--outputs_dir", type=str, default="outputs")
@@ -84,22 +96,32 @@ def main() -> None:
     _run_git(["add", args.results_dir])
 
     status = _run_git(["status", "--porcelain", args.results_dir], capture=True).stdout.strip()
-    if not status:
-        print("No new result changes to commit.")
+    if status:
+        _run_git(["commit", "-m", args.message])
+    elif not _has_unpushed_commits(args.branch):
+        print("No new result changes or unpushed commits.")
         return
-
-    _run_git(["commit", "-m", args.message])
+    else:
+        print("Found existing unpushed local commit(s); pushing to GitHub...")
 
     token = _resolve_colab_or_env_token()
     if not token:
-        token = getpass.getpass("GitHub PAT (read/write Contents on SomethingIsPrime): ").strip()
+        token = getpass.getpass("GitHub PAT (read/write Contents on SomethingIsPrime): ").strip().strip('"').strip("'")
     if not token:
         raise RuntimeError("No GitHub token provided; commit saved locally but not pushed.")
 
-    push_url = f"https://x-access-token:{token}@{args.repo}"
+    b64_auth = base64.b64encode(f"x-access-token:{token}".encode("utf-8")).decode("ascii")
+    remote_url = f"https://{args.repo}"
     try:
         subprocess.run(
-            ["git", "push", push_url, f"HEAD:{args.branch}"],
+            [
+                "git",
+                "-c",
+                f"http.https://github.com/.extraHeader=Authorization: Basic {b64_auth}",
+                "push",
+                remote_url,
+                f"HEAD:{args.branch}",
+            ],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -107,7 +129,7 @@ def main() -> None:
         )
         print(f"Pushed {args.results_dir}/ cleanly to {args.repo} ({args.branch}).")
     except subprocess.CalledProcessError as exc:
-        safe_err = (exc.stderr or "").replace(token, "***")
+        safe_err = (exc.stderr or "").replace(token, "***").replace(b64_auth, "***")
         raise RuntimeError(f"git push failed:\n{safe_err}") from None
 
 
