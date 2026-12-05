@@ -19,6 +19,8 @@ class ExperimentConfig:
     primes_path: Optional[str] = None  # Optional path to CSV/TXT file or dir (e.g. 50-Million-Primes)
     cache_dir: str = "data_cache"
     streaming: Optional[bool] = None  # Auto-enabled for n_primes >= 1_000_000 or primes_path
+    preload_ram: bool = False  # Load compact arrays (~750 MB at 50M) into RAM to avoid disk seeks
+    preload_gpu: bool = False  # Load compact arrays (~750 MB at 50M) directly into GPU VRAM
 
     # Model architecture
     mode: str = "spectral_probe"  # "spectral_probe" or "deep_blind"
@@ -42,11 +44,11 @@ class ExperimentConfig:
     position_balance_alpha: float = 0.5  # 0.0 = uniform, 0.5 = sqrt inv change-rate
     use_recon_loss: bool = False
     recon_loss_weight: float = 0.05
-    amp: bool = False  # Enable FP16 autocast on CUDA GPUs (e.g. GTX 1650)
+    amp: bool = False  # Enable FP16 autocast on CUDA GPUs
 
     # Diagnostics & IO
     diag_every: int = 5
-    eval_batch_size: int = 4096
+    eval_batch_size: int = 8192
     max_eval_samples: int = 100_000  # Cap per-split eval rows when streaming huge datasets (0 = full)
     output_dir: str = "outputs"
     run_name: Optional[str] = None
@@ -118,6 +120,16 @@ def parse_args() -> ExperimentConfig:
         help="Force precomputed in-RAM Phi(n) mode",
     )
     parser.add_argument(
+        "--preload_ram",
+        action="store_true",
+        help="Preload compact arrays (~750 MB at 50M) into RAM to avoid disk reads",
+    )
+    parser.add_argument(
+        "--preload_gpu",
+        action="store_true",
+        help="Preload compact arrays (~750 MB at 50M) directly into GPU VRAM for max utilization",
+    )
+    parser.add_argument(
         "--mode",
         type=str,
         default="spectral_probe",
@@ -181,7 +193,7 @@ def parse_args() -> ExperimentConfig:
         default=5,
         help="Run spectral weight & eigenstate diagnostics every N epochs",
     )
-    parser.add_argument("--eval_batch_size", type=int, default=4096, help="Evaluation batch size")
+    parser.add_argument("--eval_batch_size", type=int, default=8192, help="Evaluation batch size")
     parser.add_argument(
         "--max_eval_samples",
         type=int,

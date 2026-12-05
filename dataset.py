@@ -413,16 +413,20 @@ class BlindIndexEncoder:
         if standardize_pnt:
             pnt = (pnt - c["pnt_mean"]) / c["pnt_std"]
 
-        # 2. Positional rollover phase clocks (B, 3 * d_max)
-        phases = torch.remainder(n_ln_n.unsqueeze(1) / c["base_scales"].unsqueeze(0), 1.0)
-        phase_angles = two_pi * phases
+        # 2. Positional rollover phase clocks (B, 3 * d_max) — exact mod in f64, trig in f32
+        two_pi_f32 = float(two_pi)
+        phases = torch.remainder(
+            n_ln_n.unsqueeze(1) / c["base_scales"].unsqueeze(0), 1.0
+        ).to(torch.float32)
+        phase_angles = two_pi_f32 * phases
         phase_feats = torch.stack(
             [phases, torch.sin(phase_angles), torch.cos(phase_angles)], dim=2
         ).reshape(indices.shape[0], 3 * self.d_max)
 
-        # 3. Harmonic banks (B, 2 * P_total)
+        # 3. Harmonic banks (B, 2 * P_total) — exact mod in f64, trig in f32
         periods = c["all_periods"].unsqueeze(0)
-        harm_angles = two_pi * (torch.remainder(nf.unsqueeze(1), periods) / periods)
+        harm_frac = (torch.remainder(nf.unsqueeze(1), periods) / periods).to(torch.float32)
+        harm_angles = two_pi_f32 * harm_frac
         harm_feats = torch.stack(
             [torch.sin(harm_angles), torch.cos(harm_angles)], dim=2
         ).reshape(indices.shape[0], 2 * len(c["all_periods"]))
@@ -434,26 +438,27 @@ class BlindIndexEncoder:
         ).to(torch.float32) / denom_digit
 
         return torch.cat(
-            [pnt.to(torch.float32), phase_feats.to(torch.float32), harm_feats.to(torch.float32), idx_digits],
+            [pnt.to(torch.float32), phase_feats, harm_feats, idx_digits],
             dim=1,
         )
 
 
 class PrimeSplitView:
-    """Unified split interface supporting both in-RAM tensors and disk-backed memmap streaming."""
+    """Unified split interface supporting in-RAM tensors, memmap streaming, and GPU VRAM preload."""
 
     def __init__(
         self,
         start: int,
         end: int,
-        primes_arr: np.ndarray,
-        digits_arr: np.ndarray,
-        lengths_arr: np.ndarray,
-        boundary_arr: np.ndarray,
+        primes_arr: Optional[np.ndarray],
+        digits_arr: Optional[np.ndarray],
+        lengths_arr: Optional[np.ndarray],
+        boundary_arr: Optional[np.ndarray],
         boundary_boost: float,
         encoder: BlindIndexEncoder,
         standardize_pnt: bool,
         precomputed_features: Optional[torch.Tensor] = None,
+        gpu_tensors: Optional[dict[str, torch.Tensor]] = None,
     ):
         self.start = start
         self.end = end
@@ -466,15 +471,36 @@ class PrimeSplitView:
         self.encoder = encoder
         self.standardize_pnt = standardize_pnt
         self.precomputed_features = precomputed_features
+        self.gpu_tensors = gpu_tensors
 
     def __len__(self) -> int:
         return self.n_items
+
+    def _slice_gpu_tensors(
+        self,
+        g_idx: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        assert self.gpu_tensors is not None
+        gpu = self.gpu_tensors
+        digits_t = gpu["digits"][g_idx].to(torch.int64)
+        len_t = gpu["lengths"][g_idx].to(torch.int64) - 1
+        b_mask = gpu["boundary"][g_idx]
+        sw_t = torch.where(b_mask != 0, self.boundary_boost, 1.0)
+        ln_p_t = torch.log(gpu["primes"][g_idx].to(torch.float32))
+        phi_t = self.encoder.encode_torch(g_idx + 4, standardize_pnt=self.standardize_pnt)
+        return phi_t, digits_t, len_t, sw_t, ln_p_t
 
     def _slice_batch_tensors(
         self,
         local_idx: np.ndarray,
         device: torch.device,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        if self.gpu_tensors is not None:
+            g_t = torch.from_numpy((self.start + local_idx).astype(np.int64)).to(device)
+            return self._slice_gpu_tensors(g_t)
+
+        assert self.digits_arr is not None and self.lengths_arr is not None
+        assert self.boundary_arr is not None and self.primes_arr is not None
         g_idx = self.start + local_idx
         digits_t = torch.from_numpy(self.digits_arr[g_idx].astype(np.int64, copy=False)).to(
             device, non_blocking=True
@@ -510,8 +536,22 @@ class PrimeSplitView:
         super_blocks: int = 8,
         max_samples: Optional[int] = None,
     ) -> Iterator[tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]]:
-        """Yield vectorized batches with block-shuffled sequential disk reads for low RAM."""
+        """Yield vectorized batches (100% on-GPU when preloaded, else block-shuffled)."""
         n_limit = self.n_items if max_samples is None else min(self.n_items, max_samples)
+
+        if self.gpu_tensors is not None:
+            gpu_dev = self.gpu_tensors["digits"].device
+            if shuffle:
+                perm = torch.randperm(n_limit, device=gpu_dev)
+                for offset in range(0, n_limit, batch_size):
+                    g_idx = self.start + perm[offset : min(offset + batch_size, n_limit)]
+                    yield self._slice_gpu_tensors(g_idx)
+            else:
+                for offset in range(0, n_limit, batch_size):
+                    end = min(offset + batch_size, n_limit)
+                    g_idx = torch.arange(self.start + offset, self.start + end, dtype=torch.int64, device=gpu_dev)
+                    yield self._slice_gpu_tensors(g_idx)
+            return
 
         if not shuffle:
             for offset in range(0, n_limit, batch_size):
@@ -553,8 +593,32 @@ class PrimeSplitView:
         idx_t = torch.arange(4 + self.start, 4 + self.start + count, dtype=torch.int64, device=device)
         return self.encoder.encode_torch(idx_t, standardize_pnt=self.standardize_pnt)
 
+    def get_targets_slice(self, n_items: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Return (primes, digits, length_classes) as numpy arrays for evaluation."""
+        lo, hi = self.start, self.start + n_items
+        if self.gpu_tensors is not None:
+            gpu = self.gpu_tensors
+            primes_np = gpu["primes"][lo:hi].cpu().numpy().astype(np.int64)
+            digits_np = gpu["digits"][lo:hi].cpu().numpy()
+            len_cls_np = gpu["lengths"][lo:hi].cpu().numpy() - 1
+            return primes_np, digits_np, len_cls_np
+        assert self.primes_arr is not None and self.digits_arr is not None and self.lengths_arr is not None
+        primes_np = np.asarray(self.primes_arr[lo:hi], dtype=np.int64)
+        digits_np = np.asarray(self.digits_arr[lo:hi], dtype=np.uint8)
+        len_cls_np = np.asarray(self.lengths_arr[lo:hi], dtype=np.uint8) - 1
+        return primes_np, digits_np, len_cls_np
+
     def get_sample_row(self, local_idx: int) -> tuple[int, int, int, np.ndarray]:
         g = self.start + local_idx
+        if self.gpu_tensors is not None:
+            gpu = self.gpu_tensors
+            return (
+                int(g + 4),
+                int(gpu["primes"][g].item()),
+                int(gpu["lengths"][g].item()),
+                gpu["digits"][g].cpu().numpy().astype(np.int64),
+            )
+        assert self.primes_arr is not None and self.digits_arr is not None and self.lengths_arr is not None
         return (
             int(g + 4),
             int(self.primes_arr[g]),
@@ -691,7 +755,45 @@ def _prepare_streaming_cache(config: ExperimentConfig) -> tuple[Path, int, int, 
     return cache_subdir, n_total, d_max, boundary_fraction, change_rates
 
 
-def build_datasets(config: ExperimentConfig) -> PrimeExperimentData:
+def _load_compact_to_gpu(
+    primes_arr: np.ndarray,
+    digits_arr: np.ndarray,
+    lengths_arr: np.ndarray,
+    boundary_arr: np.ndarray,
+    n_total: int,
+    d_max: int,
+    device: torch.device,
+    chunk_size: int = 2_000_000,
+) -> dict[str, torch.Tensor]:
+    """Copy compact memmap arrays into GPU VRAM in chunks (0.75 GB for 50M primes)."""
+    max_prime = int(primes_arr[-1])
+    p_torch_dtype = torch.int32 if max_prime < 2_000_000_000 else torch.int64
+    p_np_dtype = np.int32 if max_prime < 2_000_000_000 else np.int64
+
+    gpu_primes = torch.empty((n_total,), dtype=p_torch_dtype, device=device)
+    gpu_digits = torch.empty((n_total, d_max), dtype=torch.uint8, device=device)
+    gpu_lengths = torch.empty((n_total,), dtype=torch.uint8, device=device)
+    gpu_boundary = torch.empty((n_total,), dtype=torch.uint8, device=device)
+
+    for start in range(0, n_total, chunk_size):
+        end = min(start + chunk_size, n_total)
+        gpu_primes[start:end] = torch.from_numpy(np.asarray(primes_arr[start:end], dtype=p_np_dtype)).to(device)
+        gpu_digits[start:end] = torch.from_numpy(np.asarray(digits_arr[start:end], dtype=np.uint8)).to(device)
+        gpu_lengths[start:end] = torch.from_numpy(np.asarray(lengths_arr[start:end], dtype=np.uint8)).to(device)
+        gpu_boundary[start:end] = torch.from_numpy(np.asarray(boundary_arr[start:end], dtype=np.uint8)).to(device)
+
+    return {
+        "primes": gpu_primes,
+        "digits": gpu_digits,
+        "lengths": gpu_lengths,
+        "boundary": gpu_boundary,
+    }
+
+
+def build_datasets(
+    config: ExperimentConfig,
+    target_device: Optional[torch.device] = None,
+) -> PrimeExperimentData:
     """Generate or load primes, construct Train/Val/OOD splits, and configure Phi(n)."""
     streaming = config.is_streaming()
 
@@ -699,16 +801,34 @@ def build_datasets(config: ExperimentConfig) -> PrimeExperimentData:
         cache_subdir, n_total, d_max, boundary_fraction, change_rates = _prepare_streaming_cache(
             config
         )
-        primes_arr = np.memmap(cache_subdir / "primes.bin", dtype=np.int64, mode="r", shape=(n_total,))
-        digits_arr = np.memmap(
+        primes_arr: Optional[np.ndarray] = np.memmap(
+            cache_subdir / "primes.bin", dtype=np.int64, mode="r", shape=(n_total,)
+        )
+        digits_arr: Optional[np.ndarray] = np.memmap(
             cache_subdir / "digits.bin", dtype=np.uint8, mode="r", shape=(n_total, d_max)
         )
-        lengths_arr = np.memmap(
+        lengths_arr: Optional[np.ndarray] = np.memmap(
             cache_subdir / "lengths.bin", dtype=np.uint8, mode="r", shape=(n_total,)
         )
-        boundary_arr = np.memmap(
+        boundary_arr: Optional[np.ndarray] = np.memmap(
             cache_subdir / "boundary.bin", dtype=np.uint8, mode="r", shape=(n_total,)
         )
+
+        gpu_tensors: Optional[dict[str, torch.Tensor]] = None
+        if config.preload_gpu and target_device is not None and target_device.type == "cuda":
+            assert primes_arr is not None and digits_arr is not None
+            assert lengths_arr is not None and boundary_arr is not None
+            gpu_tensors = _load_compact_to_gpu(
+                primes_arr, digits_arr, lengths_arr, boundary_arr, n_total, d_max, target_device
+            )
+            primes_arr = digits_arr = lengths_arr = boundary_arr = None
+        elif config.preload_ram:
+            max_p = int(primes_arr[-1])
+            p_dtype = np.int32 if max_p < 2_000_000_000 else np.int64
+            primes_arr = np.asarray(primes_arr, dtype=p_dtype).copy()
+            digits_arr = np.asarray(digits_arr, dtype=np.uint8).copy()
+            lengths_arr = np.asarray(lengths_arr, dtype=np.uint8).copy()
+            boundary_arr = np.asarray(boundary_arr, dtype=np.uint8).copy()
 
         train_end = int(0.80 * n_total)
         val_end = int(0.90 * n_total)
@@ -736,6 +856,7 @@ def build_datasets(config: ExperimentConfig) -> PrimeExperimentData:
                 encoder=encoder,
                 standardize_pnt=config.standardize_pnt_features,
                 precomputed_features=None,
+                gpu_tensors=gpu_tensors,
             )
 
         return PrimeExperimentData(

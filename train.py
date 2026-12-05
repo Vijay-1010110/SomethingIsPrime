@@ -152,12 +152,16 @@ def run_experiment(config: ExperimentConfig) -> dict:
         f"streaming={config.is_streaming()})..."
     )
     t0 = time.perf_counter()
-    data = build_datasets(config)
+    data = build_datasets(config, target_device=device)
     prep_sec = time.perf_counter() - t0
 
+    storage_mode = (
+        "GPU-VRAM" if data.train.gpu_tensors is not None
+        else ("RAM-preloaded" if config.preload_ram and data.streaming else ("memmap-stream" if data.streaming else "in-RAM-phi"))
+    )
     print(
         f"Dataset ready in {prep_sec:.2f}s | Total={data.n_total:,} | D_max={data.d_max} | "
-        f"Phi(n) dim={data.encoder.num_features} | Device={device} (amp={use_amp})"
+        f"Phi(n) dim={data.encoder.num_features} | Device={device} (amp={use_amp}, storage={storage_mode})"
     )
     print(
         f"Splits -> Train: {len(data.train):,} | Val: {len(data.val):,} | "

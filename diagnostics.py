@@ -43,9 +43,7 @@ def evaluate_split(
 
     pred_len = np.concatenate(pred_len_list, axis=0)
     pred_digits = np.concatenate(pred_digits_list, axis=0)
-    true_len = np.asarray(split.lengths_arr[split.start : split.start + n_items], dtype=np.uint8) - 1
-    true_digits = np.asarray(split.digits_arr[split.start : split.start + n_items], dtype=np.uint8)
-    primes_np = np.asarray(split.primes_arr[split.start : split.start + n_items], dtype=np.int64)
+    primes_np, true_digits, true_len = split.get_targets_slice(n_items)
 
     length_acc = float(np.mean(pred_len == true_len))
     per_digit_acc = [
