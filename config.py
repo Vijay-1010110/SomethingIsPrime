@@ -72,8 +72,25 @@ class ExperimentConfig:
         return "cuda" if torch.cuda.is_available() else "cpu"
 
     def resolve_run_dir(self) -> Path:
-        name = self.run_name or f"base{self.base}_{self.mode}_n{self.n_primes}"
-        return Path(self.output_dir) / name
+        if self.run_name:
+            base_path = Path(self.output_dir) / self.run_name
+        else:
+            tags = [f"base{self.base}", self.mode, f"n{self.n_primes}"]
+            if self.split_mode != "sequential":
+                tags.append(self.split_mode)
+            if self.use_wheel_exceptions:
+                tags.append("wheel")
+            if self.use_recon_loss:
+                tags.append("recon")
+            base_path = Path(self.output_dir) / "_".join(tags)
+
+        # Preserve prior trained models instead of overwriting existing checkpoints
+        candidate = base_path
+        version = 2
+        while (candidate / "best_model.pt").exists():
+            candidate = Path(self.output_dir) / f"{base_path.name}_v{version}"
+            version += 1
+        return candidate
 
     def to_dict(self) -> dict:
         return asdict(self)

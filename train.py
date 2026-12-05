@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import csv
+import datetime
 import json
 import random
+import subprocess
 import time
 from pathlib import Path
 
@@ -126,6 +129,72 @@ def sample_ood_predictions(
             }
         )
     return samples
+
+
+def _get_git_commit() -> str:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        return out or "unknown"
+    except Exception:
+        return "unknown"
+
+
+def _append_experiment_history(
+    run_dir: Path,
+    config: ExperimentConfig,
+    data: PrimeExperimentData,
+    summary: dict,
+) -> None:
+    """Append every completed run with git commit & metrics to outputs/experiment_history.*."""
+    history_root = Path(config.output_dir)
+    history_root.mkdir(parents=True, exist_ok=True)
+    snap = summary["final_diagnostics"]
+    ood = snap["ood"]
+    val = snap["val"]
+    sp = snap["spectral"]
+    d_max = len(ood["per_digit_acc"])
+    mean_svd_ent = float(np.mean([sp[f"d_{k}"]["svd_entropy_norm"] for k in range(d_max)]))
+
+    record = {
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "git_commit": _get_git_commit(),
+        "run_dir": str(run_dir),
+        "base": config.base,
+        "mode": config.mode,
+        "n_primes": data.n_total,
+        "d_max": data.d_max,
+        "split_mode": config.split_mode,
+        "use_wheel_exceptions": config.use_wheel_exceptions,
+        "use_recon_loss": config.use_recon_loss,
+        "epochs": config.epochs,
+        "best_val_mean_digit_acc": round(float(summary["best_val_mean_digit_acc"]), 6),
+        "val_len_acc": round(float(val["length_acc"]), 6),
+        "ood_len_acc": round(float(ood["length_acc"]), 6),
+        "val_mean_digit_acc": round(float(val["mean_digit_acc"]), 6),
+        "ood_mean_digit_acc": round(float(ood["mean_digit_acc"]), 6),
+        "ood_d0_acc": round(float(ood["per_digit_acc"][0]), 6),
+        "ood_consec_dup_rate": round(float(ood["consec_dup_rate"]), 6),
+        "d0_svd_entropy_norm": round(float(sp["d_0"]["svd_entropy_norm"]), 6),
+        "mean_digit_svd_entropy_norm": round(mean_svd_ent, 6),
+        "ood_wheel_slot_acc": ood.get("wheel_slot_acc"),
+        "ood_exc_jump_acc": ood.get("exc_jump_acc"),
+    }
+
+    jsonl_path = history_root / "experiment_history.jsonl"
+    with jsonl_path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record) + "\n")
+
+    csv_path = history_root / "experiment_history.csv"
+    write_header = not csv_path.exists()
+    with csv_path.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(record.keys()))
+        if write_header:
+            writer.writeheader()
+        writer.writerow(record)
 
 
 def save_checkpoint(
@@ -352,6 +421,7 @@ def run_experiment(config: ExperimentConfig) -> dict:
     }
     with (run_dir / "summary.json").open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
+    _append_experiment_history(run_dir, config, data, summary)
 
     print(f"\nRun complete! Artifacts saved to: {run_dir}")
     print("Sample OOD Predictions (Blind n -> Predicted Digits vs True Prime):")
