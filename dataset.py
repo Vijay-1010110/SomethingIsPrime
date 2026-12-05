@@ -17,6 +17,51 @@ from config import ExperimentConfig
 
 WHEEL_PERIODS: tuple[int, ...] = (2, 4, 8, 12, 24, 30, 60, 210, 2310)
 COPRIME_PRIME_PERIODS: tuple[int, ...] = (7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47)
+WHEEL_30_RESIDUES: tuple[int, ...] = (1, 7, 11, 13, 17, 19, 23, 29)
+WHEEL_30_SLOT_LUT_NP: np.ndarray = np.full(30, -1, dtype=np.int64)
+for _slot_idx, _res in enumerate(WHEEL_30_RESIDUES):
+    WHEEL_30_SLOT_LUT_NP[_res] = _slot_idx
+
+
+def compute_wheel_targets_np(
+    primes: np.ndarray,
+    prev_primes: np.ndarray,
+    g_idx: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Compute Base-30 wheel spoke (0..7), skipped composite exceptions (0..4), and log1p cumulative exceptions."""
+    p = primes.astype(np.int64, copy=False)
+    pp = prev_primes.astype(np.int64, copy=False)
+    slot = WHEEL_30_SLOT_LUT_NP[p % 30]
+    prev_slot = WHEEL_30_SLOT_LUT_NP[pp % 30]
+    wheel_m = 8 * (p // 30) + slot
+    prev_wheel_m = 8 * (pp // 30) + prev_slot
+    n_ge7 = g_idx.astype(np.int64) + 1  # p=7 at g_idx=0 has wheel_m=1, n_ge7=1 => 0 exceptions
+    cum_exc = np.maximum(wheel_m - n_ge7, 0)
+    log_cum_exc = np.log1p(cum_exc.astype(np.float64)).astype(np.float32)
+    exc_jump = np.clip(wheel_m - prev_wheel_m - 1, 0, 4)
+    exc_jump[g_idx == 0] = 0
+    return slot, exc_jump, log_cum_exc
+
+
+def compute_wheel_targets_torch(
+    primes: torch.Tensor,
+    prev_primes: torch.Tensor,
+    g_idx: torch.Tensor,
+    slot_lut: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """GPU-native Base-30 wheel spoke, exception jump (49,77,91...), and log1p cumulative exceptions."""
+    p = primes.to(torch.int64)
+    pp = prev_primes.to(torch.int64)
+    slot = slot_lut[p % 30]
+    prev_slot = slot_lut[pp % 30]
+    wheel_m = 8 * torch.div(p, 30, rounding_mode="floor") + slot
+    prev_wheel_m = 8 * torch.div(pp, 30, rounding_mode="floor") + prev_slot
+    n_ge7 = g_idx.to(torch.int64) + 1
+    cum_exc = torch.clamp(wheel_m - n_ge7, min=0)
+    log_cum_exc = torch.log1p(cum_exc.to(torch.float32))
+    exc_jump = torch.clamp(wheel_m - prev_wheel_m - 1, min=0, max=4)
+    exc_jump = torch.where(g_idx == 0, torch.zeros_like(exc_jump), exc_jump)
+    return slot, exc_jump, log_cum_exc
 
 
 def _sieve_upper_bound(total_primes: int) -> int:
@@ -459,10 +504,13 @@ class PrimeSplitView:
         standardize_pnt: bool,
         precomputed_features: Optional[torch.Tensor] = None,
         gpu_tensors: Optional[dict[str, torch.Tensor]] = None,
+        row_indices: Optional[np.ndarray] = None,
+        include_wheel_targets: bool = False,
     ):
         self.start = start
         self.end = end
-        self.n_items = end - start
+        self.row_indices = row_indices
+        self.n_items = len(row_indices) if row_indices is not None else (end - start)
         self.primes_arr = primes_arr
         self.digits_arr = digits_arr
         self.lengths_arr = lengths_arr
@@ -472,36 +520,61 @@ class PrimeSplitView:
         self.standardize_pnt = standardize_pnt
         self.precomputed_features = precomputed_features
         self.gpu_tensors = gpu_tensors
+        self.include_wheel_targets = include_wheel_targets
+        self._gpu_row_indices: Optional[torch.Tensor] = None
+        self._gpu_slot_lut: Optional[torch.Tensor] = None
+
+        if gpu_tensors is not None:
+            gpu_dev = gpu_tensors["digits"].device
+            if row_indices is not None:
+                self._gpu_row_indices = torch.from_numpy(row_indices.astype(np.int64)).to(gpu_dev)
+            if include_wheel_targets:
+                self._gpu_slot_lut = torch.from_numpy(WHEEL_30_SLOT_LUT_NP).to(gpu_dev)
 
     def __len__(self) -> int:
         return self.n_items
 
+    def _resolve_g_idx_np(self, local_idx: np.ndarray) -> np.ndarray:
+        if self.row_indices is not None:
+            return self.row_indices[local_idx]
+        return self.start + local_idx
+
     def _slice_gpu_tensors(
         self,
         g_idx: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> tuple:
         assert self.gpu_tensors is not None
         gpu = self.gpu_tensors
         digits_t = gpu["digits"][g_idx].to(torch.int64)
         len_t = gpu["lengths"][g_idx].to(torch.int64) - 1
         b_mask = gpu["boundary"][g_idx]
         sw_t = torch.where(b_mask != 0, self.boundary_boost, 1.0)
-        ln_p_t = torch.log(gpu["primes"][g_idx].to(torch.float32))
+        primes_t = gpu["primes"][g_idx]
+        ln_p_t = torch.log(primes_t.to(torch.float32))
         phi_t = self.encoder.encode_torch(g_idx + 4, standardize_pnt=self.standardize_pnt)
-        return phi_t, digits_t, len_t, sw_t, ln_p_t
+
+        wheel_targets = None
+        if self.include_wheel_targets:
+            assert self._gpu_slot_lut is not None
+            prev_idx = torch.clamp(g_idx - 1, min=0)
+            prev_primes_t = gpu["primes"][prev_idx]
+            wheel_targets = compute_wheel_targets_torch(
+                primes_t, prev_primes_t, g_idx, self._gpu_slot_lut
+            )
+        return phi_t, digits_t, len_t, sw_t, ln_p_t, wheel_targets
 
     def _slice_batch_tensors(
         self,
         local_idx: np.ndarray,
         device: torch.device,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> tuple:
+        g_idx = self._resolve_g_idx_np(local_idx)
         if self.gpu_tensors is not None:
-            g_t = torch.from_numpy((self.start + local_idx).astype(np.int64)).to(device)
+            g_t = torch.from_numpy(g_idx.astype(np.int64)).to(device)
             return self._slice_gpu_tensors(g_t)
 
         assert self.digits_arr is not None and self.lengths_arr is not None
         assert self.boundary_arr is not None and self.primes_arr is not None
-        g_idx = self.start + local_idx
         digits_t = torch.from_numpy(self.digits_arr[g_idx].astype(np.int64, copy=False)).to(
             device, non_blocking=True
         )
@@ -525,7 +598,18 @@ class PrimeSplitView:
             idx_t = torch.from_numpy((g_idx + 4).astype(np.int64)).to(device, non_blocking=True)
             phi_t = self.encoder.encode_torch(idx_t, standardize_pnt=self.standardize_pnt)
 
-        return phi_t, digits_t, len_t, sw_t, ln_p_t
+        wheel_targets = None
+        if self.include_wheel_targets:
+            prev_idx = np.maximum(g_idx - 1, 0)
+            prev_primes_np = self.primes_arr[prev_idx]
+            w_slot, exc_jump, log_cum = compute_wheel_targets_np(primes_np, prev_primes_np, g_idx)
+            wheel_targets = (
+                torch.from_numpy(w_slot).to(device, non_blocking=True),
+                torch.from_numpy(exc_jump).to(device, non_blocking=True),
+                torch.from_numpy(log_cum).to(device, non_blocking=True),
+            )
+
+        return phi_t, digits_t, len_t, sw_t, ln_p_t, wheel_targets
 
     def iter_batches(
         self,
@@ -535,7 +619,7 @@ class PrimeSplitView:
         block_size: int = 65_536,
         super_blocks: int = 8,
         max_samples: Optional[int] = None,
-    ) -> Iterator[tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]]:
+    ) -> Iterator[tuple]:
         """Yield vectorized batches (100% on-GPU when preloaded, else block-shuffled)."""
         n_limit = self.n_items if max_samples is None else min(self.n_items, max_samples)
 
@@ -544,12 +628,16 @@ class PrimeSplitView:
             if shuffle:
                 perm = torch.randperm(n_limit, device=gpu_dev)
                 for offset in range(0, n_limit, batch_size):
-                    g_idx = self.start + perm[offset : min(offset + batch_size, n_limit)]
+                    loc = perm[offset : min(offset + batch_size, n_limit)]
+                    g_idx = self._gpu_row_indices[loc] if self._gpu_row_indices is not None else (self.start + loc)
                     yield self._slice_gpu_tensors(g_idx)
             else:
                 for offset in range(0, n_limit, batch_size):
                     end = min(offset + batch_size, n_limit)
-                    g_idx = torch.arange(self.start + offset, self.start + end, dtype=torch.int64, device=gpu_dev)
+                    if self._gpu_row_indices is not None:
+                        g_idx = self._gpu_row_indices[offset:end]
+                    else:
+                        g_idx = torch.arange(self.start + offset, self.start + end, dtype=torch.int64, device=gpu_dev)
                     yield self._slice_gpu_tensors(g_idx)
             return
 
@@ -590,11 +678,29 @@ class PrimeSplitView:
         count = min(n_samples, self.n_items)
         if self.precomputed_features is not None:
             return self.precomputed_features[:count].to(device)
-        idx_t = torch.arange(4 + self.start, 4 + self.start + count, dtype=torch.int64, device=device)
+        g_idx = self._resolve_g_idx_np(np.arange(count, dtype=np.int64))
+        idx_t = torch.from_numpy((g_idx + 4).astype(np.int64)).to(device)
         return self.encoder.encode_torch(idx_t, standardize_pnt=self.standardize_pnt)
 
     def get_targets_slice(self, n_items: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return (primes, digits, length_classes) as numpy arrays for evaluation."""
+        if self.row_indices is not None:
+            sel = self.row_indices[:n_items]
+            if self.gpu_tensors is not None:
+                gpu = self.gpu_tensors
+                sel_t = self._gpu_row_indices[:n_items]  # type: ignore[index]
+                return (
+                    gpu["primes"][sel_t].cpu().numpy().astype(np.int64),
+                    gpu["digits"][sel_t].cpu().numpy(),
+                    gpu["lengths"][sel_t].cpu().numpy() - 1,
+                )
+            assert self.primes_arr is not None and self.digits_arr is not None and self.lengths_arr is not None
+            return (
+                np.asarray(self.primes_arr[sel], dtype=np.int64),
+                np.asarray(self.digits_arr[sel], dtype=np.uint8),
+                np.asarray(self.lengths_arr[sel], dtype=np.uint8) - 1,
+            )
+
         lo, hi = self.start, self.start + n_items
         if self.gpu_tensors is not None:
             gpu = self.gpu_tensors
@@ -609,7 +715,7 @@ class PrimeSplitView:
         return primes_np, digits_np, len_cls_np
 
     def get_sample_row(self, local_idx: int) -> tuple[int, int, int, np.ndarray]:
-        g = self.start + local_idx
+        g = int(self.row_indices[local_idx]) if self.row_indices is not None else (self.start + local_idx)
         if self.gpu_tensors is not None:
             gpu = self.gpu_tensors
             return (
@@ -642,6 +748,7 @@ class PrimeExperimentData:
     digit_change_rates: np.ndarray
     boundary_fraction: float
     streaming: bool
+    unseen_ood_classes: dict[str, list[int]]
 
 
 def _prepare_streaming_cache(config: ExperimentConfig) -> tuple[Path, int, int, float, np.ndarray]:
@@ -790,12 +897,53 @@ def _load_compact_to_gpu(
     }
 
 
+def _build_interleaved_indices(n_total: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Partition [0, n_total) into blocked 80/10/10 interleaved splits across the full prime range."""
+    block_size = min(1000, max(10, n_total // 200))
+    all_idx = np.arange(n_total, dtype=np.int64)
+    bucket = (all_idx // block_size) % 10
+    return all_idx[bucket < 8], all_idx[bucket == 8], all_idx[bucket == 9]
+
+
+def _detect_unseen_ood_classes(
+    train_split: PrimeSplitView,
+    ood_split: PrimeSplitView,
+    d_max: int,
+) -> dict[str, list[int]]:
+    """Detect digit/length classes present in OOD split that never appeared in Train."""
+    def sample_digits_and_lens(split: PrimeSplitView, cap: int = 200_000) -> tuple[np.ndarray, np.ndarray]:
+        n = len(split)
+        step = max(n // cap, 1)
+        loc = np.arange(0, n, step, dtype=np.int64)
+        g_idx = split._resolve_g_idx_np(loc)
+        if split.gpu_tensors is not None:
+            g_t = torch.from_numpy(g_idx).to(split.gpu_tensors["digits"].device)
+            dig = split.gpu_tensors["digits"][g_t].cpu().numpy()
+            ln = split.gpu_tensors["lengths"][g_t].cpu().numpy()
+            return dig, ln
+        assert split.digits_arr is not None and split.lengths_arr is not None
+        return np.asarray(split.digits_arr[g_idx]), np.asarray(split.lengths_arr[g_idx])
+
+    tr_d, tr_l = sample_digits_and_lens(train_split)
+    ood_d, ood_l = sample_digits_and_lens(ood_split)
+    unseen: dict[str, list[int]] = {}
+    missing_len = sorted(set(ood_l.tolist()) - set(tr_l.tolist()))
+    if missing_len:
+        unseen["length"] = [int(x) for x in missing_len]
+    for k in range(d_max):
+        missing = sorted(set(ood_d[:, k].tolist()) - set(tr_d[:, k].tolist()))
+        if missing:
+            unseen[f"d_{k}"] = [int(x) for x in missing]
+    return unseen
+
+
 def build_datasets(
     config: ExperimentConfig,
     target_device: Optional[torch.device] = None,
 ) -> PrimeExperimentData:
     """Generate or load primes, construct Train/Val/OOD splits, and configure Phi(n)."""
     streaming = config.is_streaming()
+    use_interleaved = config.split_mode == "interleaved"
 
     if streaming:
         cache_subdir, n_total, d_max, boundary_fraction, change_rates = _prepare_streaming_cache(
@@ -839,12 +987,17 @@ def build_datasets(
             num_log_periods=config.num_log_periods,
             max_log_period=config.max_log_period,
         )
-        encoder.fit_pnt_stats_from_range(4, train_end)
+        encoder.fit_pnt_stats_from_range(4, n_total if use_interleaved else train_end)
         pos_weights_np = compute_position_weights_from_rates(
             change_rates, config.position_balance_alpha
         )
 
-        def make_stream_split(lo: int, hi: int) -> PrimeSplitView:
+        if use_interleaved:
+            tr_idx, va_idx, te_idx = _build_interleaved_indices(n_total)
+        else:
+            tr_idx = va_idx = te_idx = None
+
+        def make_stream_split(lo: int, hi: int, r_idx: Optional[np.ndarray]) -> PrimeSplitView:
             return PrimeSplitView(
                 start=lo,
                 end=hi,
@@ -857,12 +1010,19 @@ def build_datasets(
                 standardize_pnt=config.standardize_pnt_features,
                 precomputed_features=None,
                 gpu_tensors=gpu_tensors,
+                row_indices=r_idx,
+                include_wheel_targets=config.use_wheel_exceptions,
             )
 
+        train_sp = make_stream_split(0, train_end, tr_idx)
+        val_sp = make_stream_split(train_end, val_end, va_idx)
+        ood_sp = make_stream_split(val_end, n_total, te_idx)
+        unseen = _detect_unseen_ood_classes(train_sp, ood_sp, d_max)
+
         return PrimeExperimentData(
-            train=make_stream_split(0, train_end),
-            val=make_stream_split(train_end, val_end),
-            test_ood=make_stream_split(val_end, n_total),
+            train=train_sp,
+            val=val_sp,
+            test_ood=ood_sp,
             base=config.base,
             d_max=d_max,
             n_total=n_total,
@@ -871,6 +1031,7 @@ def build_datasets(
             digit_change_rates=change_rates,
             boundary_fraction=boundary_fraction,
             streaming=True,
+            unseen_ood_classes=unseen,
         )
 
     # In-RAM precomputed Phi(n) path (fast for < 1M primes)
@@ -885,13 +1046,18 @@ def build_datasets(
     train_end = int(0.80 * n_total)
     val_end = int(0.90 * n_total)
 
+    if use_interleaved:
+        tr_idx, va_idx, te_idx = _build_interleaved_indices(n_total)
+    else:
+        tr_idx = va_idx = te_idx = None
+
     encoder = BlindIndexEncoder(
         base=config.base,
         d_max=d_max,
         num_log_periods=config.num_log_periods,
         max_log_period=config.max_log_period,
     )
-    encoder.fit_pnt_stats(indices[:train_end])
+    encoder.fit_pnt_stats(indices[tr_idx] if tr_idx is not None else indices[:train_end])
     phi = encoder.transform(indices, standardize_pnt=config.standardize_pnt_features)
 
     if train_end > 1:
@@ -902,7 +1068,8 @@ def build_datasets(
         change_rates, config.position_balance_alpha
     )
 
-    def make_ram_split(lo: int, hi: int) -> PrimeSplitView:
+    def make_ram_split(lo: int, hi: int, r_idx: Optional[np.ndarray]) -> PrimeSplitView:
+        feats = torch.from_numpy(phi[r_idx] if r_idx is not None else phi[lo:hi])
         return PrimeSplitView(
             start=lo,
             end=hi,
@@ -913,13 +1080,20 @@ def build_datasets(
             boundary_boost=config.boundary_boost,
             encoder=encoder,
             standardize_pnt=config.standardize_pnt_features,
-            precomputed_features=torch.from_numpy(phi[lo:hi]),
+            precomputed_features=feats,
+            row_indices=r_idx,
+            include_wheel_targets=config.use_wheel_exceptions,
         )
 
+    train_sp = make_ram_split(0, train_end, tr_idx)
+    val_sp = make_ram_split(train_end, val_end, va_idx)
+    ood_sp = make_ram_split(val_end, n_total, te_idx)
+    unseen = _detect_unseen_ood_classes(train_sp, ood_sp, d_max)
+
     return PrimeExperimentData(
-        train=make_ram_split(0, train_end),
-        val=make_ram_split(train_end, val_end),
-        test_ood=make_ram_split(val_end, n_total),
+        train=train_sp,
+        val=val_sp,
+        test_ood=ood_sp,
         base=config.base,
         d_max=d_max,
         n_total=n_total,
@@ -928,4 +1102,5 @@ def build_datasets(
         digit_change_rates=change_rates,
         boundary_fraction=float(np.mean(boundary_mask)),
         streaming=False,
+        unseen_ood_classes=unseen,
     )

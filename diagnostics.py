@@ -33,13 +33,21 @@ def evaluate_split(
     d_max = model.d_max
     pred_digits_list: list[np.ndarray] = []
     pred_len_list: list[np.ndarray] = []
+    wheel_slot_correct = 0
+    exc_jump_correct = 0
+    wheel_total = 0
 
-    for phi_b, _, _, _, _ in split.iter_batches(
+    for phi_b, _, _, _, _, wheel_b in split.iter_batches(
         batch_size=batch_size, shuffle=False, device=device, max_samples=n_items
     ):
-        len_logits, dig_logits = model(phi_b)
+        len_logits, dig_logits, aux = model.forward_with_aux(phi_b)
         pred_len_list.append(len_logits.argmax(dim=-1).cpu().numpy().astype(np.uint8))
         pred_digits_list.append(dig_logits.argmax(dim=-1).cpu().numpy().astype(np.uint8))
+        if wheel_b is not None and "wheel_slot" in aux:
+            w_slot_true, exc_jump_true, _ = wheel_b
+            wheel_slot_correct += int((aux["wheel_slot"].argmax(dim=-1) == w_slot_true).sum().item())
+            exc_jump_correct += int((aux["exc_jump"].argmax(dim=-1) == exc_jump_true).sum().item())
+            wheel_total += int(w_slot_true.numel())
 
     pred_len = np.concatenate(pred_len_list, axis=0)
     pred_digits = np.concatenate(pred_digits_list, axis=0)
@@ -70,7 +78,7 @@ def evaluate_split(
         shared_prefix_dup_rate = 0.0
         num_shared_prefix = 0
 
-    return {
+    res = {
         "n_samples": int(n_items),
         "length_acc": length_acc,
         "per_digit_acc": per_digit_acc,
@@ -80,6 +88,10 @@ def evaluate_split(
         "shared_prefix_dup_rate": shared_prefix_dup_rate,
         "num_shared_prefix_pairs": num_shared_prefix,
     }
+    if wheel_total > 0:
+        res["wheel_slot_acc"] = wheel_slot_correct / wheel_total
+        res["exc_jump_acc"] = exc_jump_correct / wheel_total
+    return res
 
 
 def _shannon_entropy_and_norm(probs: np.ndarray) -> tuple[float, float]:
@@ -144,11 +156,17 @@ def compute_top_dominant_features(
         return results
 
     x = probe_batch.to(device).detach().requires_grad_(True)
-    len_logits, dig_logits = model(x)
+    len_logits, dig_logits, aux = model.forward_with_aux(x)
 
     head_tensors: list[tuple[str, torch.Tensor]] = [("length", len_logits)]
     for k in range(model.d_max):
         head_tensors.append((f"d_{k}", dig_logits[:, k, :]))
+    if "wheel_slot" in aux:
+        head_tensors.append(("wheel_slot", aux["wheel_slot"]))
+    if "exc_jump" in aux:
+        head_tensors.append(("exc_jump", aux["exc_jump"]))
+    if "exc_drift" in aux:
+        head_tensors.append(("exc_drift", aux["exc_drift"].unsqueeze(-1)))
 
     for head_name, logits in head_tensors:
         model.zero_grad(set_to_none=True)
@@ -398,16 +416,25 @@ def print_diagnostic_summary(snap: dict[str, Any], d_max: int) -> None:
         for k in range(d_max)
     )
     print(f"Per-Digit Acc (Val/OOD): {dig_str}")
+    if "wheel_slot_acc" in val:
+        print(
+            f"Wheel Exceptions (Val/OOD) -> Spoke(mod30): {val['wheel_slot_acc']:.4f}/{ood['wheel_slot_acc']:.4f} | "
+            f"ExcJump(49,77..): {val['exc_jump_acc']:.4f}/{ood['exc_jump_acc']:.4f}"
+        )
 
     print("Head Spectral State (Velocity | SVD_Ent_Norm | Mag_Ent_Norm | Top-5 Features):")
-    for head_name in ["length"] + [f"d_{k}" for k in range(d_max)]:
+    head_order = ["length"] + [f"d_{k}" for k in range(d_max)]
+    for aux_name in ("wheel_slot", "exc_jump", "exc_drift"):
+        if aux_name in snap["spectral"]:
+            head_order.append(aux_name)
+    for head_name in head_order:
         sp = snap["spectral"][head_name]
         top_feats = ", ".join(
             f"{item['feature']}({item['weight_score']:.3f})"
             for item in snap["top_features"][head_name]
         )
         print(
-            f"  {head_name:>6}: vel={sp['velocity_l2']:.4f} | "
+            f"  {head_name:>10}: vel={sp['velocity_l2']:.4f} | "
             f"svdH={sp['svd_entropy_norm']:.3f} | magH={sp['mag_entropy_norm']:.3f} | "
             f"top=[{top_feats}]"
         )

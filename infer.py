@@ -106,6 +106,7 @@ def run_inference(args: argparse.Namespace) -> None:
         num_res_blocks=cfg.num_res_blocks,
         head_hidden_dim=cfg.head_hidden_dim,
         dropout=cfg.dropout,
+        use_wheel_exceptions=cfg.use_wheel_exceptions,
     ).to(device)
     model.load_state_dict(ckpt["model_state_dict"])
     model.eval()

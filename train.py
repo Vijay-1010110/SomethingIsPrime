@@ -43,8 +43,11 @@ def compute_blind_loss(
     recon_loss_weight: float,
     digit_values: torch.Tensor,
     base_powers_f64: torch.Tensor,
+    aux_logits: dict[str, torch.Tensor] | None = None,
+    wheel_targets: tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None = None,
+    wheel_loss_weight: float = 0.25,
 ) -> tuple[torch.Tensor, float, float]:
-    """Compute position-balanced, boundary-boosted CE loss + optional soft recon regularizer."""
+    """Compute position-balanced, boundary-boosted CE loss + optional recon & wheel-exception losses."""
     len_ce = F.cross_entropy(length_logits.float(), target_lengths, reduction="none")
     weighted_len_ce = torch.mean(len_ce * sample_weights)
 
@@ -65,8 +68,15 @@ def compute_blind_loss(
         expected_p = torch.sum(expected_digits.double() * base_powers_f64.view(1, d_max), dim=-1)
         log_expected_p = torch.log(torch.clamp(expected_p, min=1.0)).float()
         recon = F.smooth_l1_loss(log_expected_p, ln_primes)
-        total_loss = total_ce + recon_loss_weight * recon
+        total_loss = total_loss + recon_loss_weight * recon
         recon_val = float(recon.item())
+
+    if aux_logits and wheel_targets is not None:
+        w_slot_t, exc_jump_t, log_cum_t = wheel_targets
+        slot_loss = F.cross_entropy(aux_logits["wheel_slot"].float(), w_slot_t)
+        jump_loss = F.cross_entropy(aux_logits["exc_jump"].float(), exc_jump_t)
+        drift_loss = F.smooth_l1_loss(aux_logits["exc_drift"].float(), log_cum_t)
+        total_loss = total_loss + wheel_loss_weight * (slot_loss + jump_loss + 0.5 * drift_loss)
 
     return total_loss, float(total_ce.item()), recon_val
 
@@ -93,7 +103,7 @@ def sample_ood_predictions(
     n_avail = len(test_ds)
     pick_idx = np.linspace(0, n_avail - 1, num=min(count, n_avail), dtype=np.int64)
 
-    phi_b, _, _, _, _ = test_ds._slice_batch_tensors(pick_idx, device)
+    phi_b, _, _, _, _, _ = test_ds._slice_batch_tensors(pick_idx, device)
     len_logits, dig_logits = model(phi_b)
     pred_lens = (len_logits.argmax(dim=-1).cpu().numpy() + 1).tolist()
     pred_digs = dig_logits.argmax(dim=-1).cpu().numpy()
@@ -175,6 +185,12 @@ def run_experiment(config: ExperimentConfig) -> dict:
         "Position weights   (d_0..d_{D-1}): "
         + ", ".join(f"d_{k}={w:.3f}" for k, w in enumerate(data.position_weights.tolist()))
     )
+    if data.unseen_ood_classes:
+        unseen_str = ", ".join(f"{k}: {vals}" for k, vals in data.unseen_ood_classes.items())
+        print(
+            f"[WARNING] Split='{config.split_mode}' has OOD classes absent from Train -> {unseen_str}. "
+            "Softmax heads cannot extrapolate to unseen discrete labels (use --split_mode interleaved to test full digit coverage)."
+        )
 
     with (run_dir / "config.json").open("w", encoding="utf-8") as f:
         json.dump(
@@ -200,6 +216,7 @@ def run_experiment(config: ExperimentConfig) -> dict:
         num_res_blocks=config.num_res_blocks,
         head_hidden_dim=config.head_hidden_dim,
         dropout=config.dropout,
+        use_wheel_exceptions=config.use_wheel_exceptions,
     ).to(device)
 
     n_params = sum(p.numel() for p in model.parameters())
@@ -246,10 +263,10 @@ def run_experiment(config: ExperimentConfig) -> dict:
             desc=f"Epoch {epoch}/{config.epochs}",
             leave=False,
         )
-        for phi_b, digits_b, len_b, sw_b, lnp_b in pbar:
+        for phi_b, digits_b, len_b, sw_b, lnp_b, wheel_b in pbar:
             optimizer.zero_grad(set_to_none=True)
             with torch.amp.autocast(device_type=device.type, enabled=use_amp):
-                len_logits, dig_logits = model(phi_b)
+                len_logits, dig_logits, aux_logits = model.forward_with_aux(phi_b)
                 loss, ce_val, recon_val = compute_blind_loss(
                     length_logits=len_logits,
                     digit_logits=dig_logits,
@@ -263,6 +280,9 @@ def run_experiment(config: ExperimentConfig) -> dict:
                     recon_loss_weight=config.recon_loss_weight,
                     digit_values=digit_values,
                     base_powers_f64=base_powers_f64,
+                    aux_logits=aux_logits,
+                    wheel_targets=wheel_b,
+                    wheel_loss_weight=config.wheel_loss_weight,
                 )
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)

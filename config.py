@@ -44,6 +44,9 @@ class ExperimentConfig:
     position_balance_alpha: float = 0.5  # 0.0 = uniform, 0.5 = sqrt inv change-rate
     use_recon_loss: bool = False
     recon_loss_weight: float = 0.05
+    use_wheel_exceptions: bool = False  # Supervise Base-30 wheel spoke + 49/77/91 exception jumps
+    wheel_loss_weight: float = 0.25
+    split_mode: str = "sequential"  # "sequential" (OOD higher n) or "interleaved"
     amp: bool = False  # Enable FP16 autocast on CUDA GPUs
 
     # Diagnostics & IO
@@ -181,6 +184,24 @@ def parse_args() -> ExperimentConfig:
         type=float,
         default=0.05,
         help="Weight on soft reconstruction SmoothL1 regularizer",
+    )
+    parser.add_argument(
+        "--use_wheel_exceptions",
+        action="store_true",
+        help="Enable auxiliary Base-30 wheel spoke & composite exception (49,77,91...) heads",
+    )
+    parser.add_argument(
+        "--wheel_loss_weight",
+        type=float,
+        default=0.25,
+        help="Weight on auxiliary wheel-exception heads",
+    )
+    parser.add_argument(
+        "--split_mode",
+        type=str,
+        default="sequential",
+        choices=["sequential", "interleaved"],
+        help="'sequential' = strict OOD higher n (80/10/10); 'interleaved' = blocked 8/1/1 across full range",
     )
     parser.add_argument(
         "--amp",

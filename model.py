@@ -61,6 +61,7 @@ class BlindPrimeEigenNet(nn.Module):
         num_res_blocks: int = 4,
         head_hidden_dim: int = 128,
         dropout: float = 0.1,
+        use_wheel_exceptions: bool = False,
     ):
         super().__init__()
         self.in_features = in_features
@@ -68,6 +69,7 @@ class BlindPrimeEigenNet(nn.Module):
         self.d_max = d_max
         self.mode = mode
         self.probe_hidden_dim = probe_hidden_dim
+        self.use_wheel_exceptions = use_wheel_exceptions
 
         if mode == "spectral_probe":
             if probe_hidden_dim > 0:
@@ -100,26 +102,43 @@ class BlindPrimeEigenNet(nn.Module):
         self.digit_heads = nn.ModuleList(
             [IsolatedHead(head_in_dim, base, head_hidden_dim=per_head_hidden) for _ in range(d_max)]
         )
+        if use_wheel_exceptions:
+            self.wheel_slot_head = IsolatedHead(head_in_dim, 8, head_hidden_dim=per_head_hidden)
+            self.exception_jump_head = IsolatedHead(head_in_dim, 5, head_hidden_dim=per_head_hidden)
+            self.exception_drift_head = IsolatedHead(head_in_dim, 1, head_hidden_dim=per_head_hidden)
 
     def forward(self, phi: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        """Forward pass returning independent length logits and stacked per-digit logits.
-
-        Returns:
-            length_logits: (B, d_max)
-            digit_logits: (B, d_max, base)
-        """
+        """Forward pass returning independent length logits and stacked per-digit logits."""
         h = self.trunk(phi)
         length_logits = self.length_head(h)
         digit_logits = torch.stack([head(h) for head in self.digit_heads], dim=1)
         return length_logits, digit_logits
 
+    def forward_with_aux(
+        self, phi: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor, dict[str, torch.Tensor]]:
+        """Forward pass also returning auxiliary Base-30 wheel-exception heads when enabled."""
+        h = self.trunk(phi)
+        length_logits = self.length_head(h)
+        digit_logits = torch.stack([head(h) for head in self.digit_heads], dim=1)
+        aux: dict[str, torch.Tensor] = {}
+        if self.use_wheel_exceptions:
+            aux["wheel_slot"] = self.wheel_slot_head(h)
+            aux["exc_jump"] = self.exception_jump_head(h)
+            aux["exc_drift"] = self.exception_drift_head(h).squeeze(-1)
+        return length_logits, digit_logits, aux
+
     def get_head_weight_matrices(self) -> dict[str, torch.Tensor]:
-        """Return detached weight matrix W_k for length head and each digit head."""
+        """Return detached weight matrix W_k for length head, digit heads, and aux wheel heads."""
         weights: dict[str, torch.Tensor] = {
             "length": self.length_head.proj.weight.detach().clone()
         }
         for k, head in enumerate(self.digit_heads):
             weights[f"d_{k}"] = head.proj.weight.detach().clone()
+        if self.use_wheel_exceptions:
+            weights["wheel_slot"] = self.wheel_slot_head.proj.weight.detach().clone()
+            weights["exc_jump"] = self.exception_jump_head.proj.weight.detach().clone()
+            weights["exc_drift"] = self.exception_drift_head.proj.weight.detach().clone()
         return weights
 
     def is_direct_linear_probe(self) -> bool:
