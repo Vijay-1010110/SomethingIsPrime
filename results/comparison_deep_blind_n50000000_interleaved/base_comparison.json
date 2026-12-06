@@ -1,0 +1,34 @@
+[
+  {
+    "base": 10,
+    "wheel_exceptions": true,
+    "d_max": 9,
+    "val_len_acc": 0.99358,
+    "ood_len_acc": 0.99274,
+    "val_mean_digit_acc": 0.6886022222222222,
+    "ood_mean_digit_acc": 0.6867122222222223,
+    "ood_d0_acc": 0.25097,
+    "ood_consec_dup_rate": 0.97239972399724,
+    "d0_svd_entropy_norm": 0.62379385198527,
+    "mean_digit_svd_entropy_norm": 0.8939212370182942,
+    "d0_mag_entropy_norm": 0.4369387809159019,
+    "ood_wheel_slot_acc": 0.12402,
+    "ood_exc_jump_acc": 0.3381
+  },
+  {
+    "base": 30,
+    "wheel_exceptions": true,
+    "d_max": 7,
+    "val_len_acc": 1.0,
+    "ood_len_acc": 1.0,
+    "val_mean_digit_acc": 0.6326785714285714,
+    "ood_mean_digit_acc": 0.6307571428571429,
+    "ood_d0_acc": 0.12415,
+    "ood_consec_dup_rate": 0.967409674096741,
+    "d0_svd_entropy_norm": 0.6432754399648289,
+    "mean_digit_svd_entropy_norm": 0.8451979483919738,
+    "d0_mag_entropy_norm": 0.4917542072036861,
+    "ood_wheel_slot_acc": 0.12484,
+    "ood_exc_jump_acc": 0.33801
+  }
+]

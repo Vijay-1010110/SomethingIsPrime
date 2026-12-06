@@ -1,0 +1,2081 @@
+[
+  {
+    "epoch": 5,
+    "train_loss": 4.171750937738726,
+    "train": {
+      "n_samples": 50000,
+      "length_acc": 0.78418,
+      "per_digit_acc": [
+        0.24942,
+        0.08348,
+        0.08544,
+        0.0949,
+        0.14036,
+        0.48742,
+        1.0,
+        1.0
+      ],
+      "mean_digit_acc": 0.3926275,
+      "exact_prime_acc": 2e-05,
+      "consec_dup_rate": 0.373687473749475,
+      "shared_prefix_dup_rate": 0.38395162386193776,
+      "num_shared_prefix_pairs": 14718,
+      "wheel_slot_acc": 0.12574,
+      "exc_jump_acc": 0.28812
+    },
+    "val": {
+      "n_samples": 100000,
+      "length_acc": 0.98325,
+      "per_digit_acc": [
+        0.25075,
+        0.08276,
+        0.09072,
+        0.07842,
+        0.07351,
+        0.13866,
+        0.71792,
+        1.0
+      ],
+      "mean_digit_acc": 0.3040925,
+      "exact_prime_acc": 0.0,
+      "consec_dup_rate": 0.34482344823448235,
+      "shared_prefix_dup_rate": 0.33890709929048585,
+      "num_shared_prefix_pairs": 24101,
+      "wheel_slot_acc": 0.12514,
+      "exc_jump_acc": 0.3389
+    },
+    "ood": {
+      "n_samples": 100000,
+      "length_acc": 0.98348,
+      "per_digit_acc": [
+        0.2492,
+        0.0824,
+        0.08454,
+        0.06868,
+        0.06787,
+        0.13811,
+        0.74245,
+        1.0
+      ],
+      "mean_digit_acc": 0.30415625,
+      "exact_prime_acc": 0.0,
+      "consec_dup_rate": 0.3453134531345313,
+      "shared_prefix_dup_rate": 0.34294831944962495,
+      "num_shared_prefix_pairs": 24129,
+      "wheel_slot_acc": 0.12473,
+      "exc_jump_acc": 0.3377
+    },
+    "spectral": {
+      "length": {
+        "velocity_l2": 4.302354335784912,
+        "fro_norm": 4.110856056213379,
+        "svd_entropy": 1.7479820251464844,
+        "svd_entropy_norm": 0.8406016664139602,
+        "mag_entropy": 5.391017436981201,
+        "mag_entropy_norm": 0.7670550551370009,
+        "normalized_singular_values": [
+          1.0,
+          0.6218869686126709,
+          0.4826585650444031,
+          0.3013104498386383,
+          0.2598087787628174,
+          0.10346821695566177,
+          0.07927162945270538,
+          0.06758749485015869
+        ]
+      },
+      "d_0": {
+        "velocity_l2": 3.977959394454956,
+        "fro_norm": 3.6377692222595215,
+        "svd_entropy": 1.6038926839828491,
+        "svd_entropy_norm": 0.645453898286153,
+        "mag_entropy": 5.51500129699707,
+        "mag_entropy_norm": 0.7418951693888856,
+        "normalized_singular_values": [
+          1.0,
+          0.14645007252693176,
+          0.0939854234457016,
+          0.08185509592294693,
+          0.07534530013799667,
+          0.069131039083004,
+          0.06197543069720268,
+          0.05263914167881012,
+          0.04147662967443466,
+          0.03206005319952965,
+          0.02860400080680847,
+          0.015701932832598686
+        ]
+      },
+      "d_1": {
+        "velocity_l2": 1.954016089439392,
+        "fro_norm": 0.871648907661438,
+        "svd_entropy": 2.1643974781036377,
+        "svd_entropy_norm": 0.8710176208383092,
+        "mag_entropy": 5.699073791503906,
+        "mag_entropy_norm": 0.7666571752593724,
+        "normalized_singular_values": [
+          1.0,
+          0.5934068560600281,
+          0.38188812136650085,
+          0.2842499315738678,
+          0.26093873381614685,
+          0.22921475768089294,
+          0.18587332963943481,
+          0.15736529231071472,
+          0.10855160653591156,
+          0.10092481970787048,
+          0.08372680842876434,
+          0.07067594677209854
+        ]
+      },
+      "d_2": {
+        "velocity_l2": 1.9206944704055786,
+        "fro_norm": 0.6351684927940369,
+        "svd_entropy": 2.2496390342712402,
+        "svd_entropy_norm": 0.9053213465637303,
+        "mag_entropy": 6.116987705230713,
+        "mag_entropy_norm": 0.8228762579245285,
+        "normalized_singular_values": [
+          1.0,
+          0.5562017560005188,
+          0.46808376908302307,
+          0.36472398042678833,
+          0.34052637219429016,
+          0.25129076838493347,
+          0.20787227153778076,
+          0.1837894171476364,
+          0.15661171078681946,
+          0.13915282487869263,
+          0.12914232909679413,
+          0.1039063110947609
+        ]
+      },
+      "d_3": {
+        "velocity_l2": 1.901505947113037,
+        "fro_norm": 0.6997422575950623,
+        "svd_entropy": 2.321890115737915,
+        "svd_entropy_norm": 0.9343973206945246,
+        "mag_entropy": 6.151297569274902,
+        "mag_entropy_norm": 0.827491727808576,
+        "normalized_singular_values": [
+          1.0,
+          0.5405353903770447,
+          0.503661572933197,
+          0.4460773766040802,
+          0.3981058895587921,
+          0.3063325881958008,
+          0.25154080986976624,
+          0.23734739422798157,
+          0.2270801067352295,
+          0.20989133417606354,
+          0.1775950789451599,
+          0.1304263323545456
+        ]
+      },
+      "d_4": {
+        "velocity_l2": 2.3601248264312744,
+        "fro_norm": 1.6410855054855347,
+        "svd_entropy": 2.3961591720581055,
+        "svd_entropy_norm": 0.9642853876472718,
+        "mag_entropy": 5.524399757385254,
+        "mag_entropy_norm": 0.7431594795832427,
+        "normalized_singular_values": [
+          1.0,
+          0.638008177280426,
+          0.53761225938797,
+          0.49565258622169495,
+          0.4662878215312958,
+          0.43772128224372864,
+          0.38015490770339966,
+          0.37416499853134155,
+          0.3316292464733124,
+          0.3048766851425171,
+          0.24576117098331451,
+          0.21515241265296936
+        ]
+      },
+      "d_5": {
+        "velocity_l2": 4.456350803375244,
+        "fro_norm": 4.166977405548096,
+        "svd_entropy": 2.388482093811035,
+        "svd_entropy_norm": 0.9611959040854948,
+        "mag_entropy": 5.282744884490967,
+        "mag_entropy_norm": 0.7106513126391703,
+        "normalized_singular_values": [
+          1.0,
+          0.9348512291908264,
+          0.83773273229599,
+          0.6690600514411926,
+          0.5998927354812622,
+          0.5555296540260315,
+          0.5221054553985596,
+          0.46447473764419556,
+          0.4192730784416199,
+          0.3100593090057373,
+          0.254761666059494,
+          0.21551616489887238
+        ]
+      },
+      "d_6": {
+        "velocity_l2": 6.108267307281494,
+        "fro_norm": 5.955075740814209,
+        "svd_entropy": 2.4038679599761963,
+        "svd_entropy_norm": 0.9673876321194127,
+        "mag_entropy": 5.3574538230896,
+        "mag_entropy_norm": 0.7207013919903168,
+        "normalized_singular_values": [
+          1.0,
+          0.9587171673774719,
+          0.8803259134292603,
+          0.8210614919662476,
+          0.7452283501625061,
+          0.6672609448432922,
+          0.6345856189727783,
+          0.6107217669487,
+          0.494091272354126,
+          0.3128868341445923,
+          0.30211734771728516,
+          0.2437673658132553
+        ]
+      },
+      "d_7": {
+        "velocity_l2": 4.598760604858398,
+        "fro_norm": 4.286477565765381,
+        "svd_entropy": 1.8435940742492676,
+        "svd_entropy_norm": 0.741916833940846,
+        "mag_entropy": 5.558413505554199,
+        "mag_entropy_norm": 0.7477351150365092,
+        "normalized_singular_values": [
+          1.0,
+          0.5353909134864807,
+          0.3045717179775238,
+          0.2097938507795334,
+          0.09323828667402267,
+          0.08424269407987595,
+          0.07112696021795273,
+          0.05562645569443703,
+          0.05180666223168373,
+          0.04384790360927582,
+          0.0412607379257679,
+          0.025096189230680466
+        ]
+      },
+      "wheel_slot": {
+        "velocity_l2": 1.5271313190460205,
+        "fro_norm": 0.6335804462432861,
+        "svd_entropy": 1.7787952423095703,
+        "svd_entropy_norm": 0.8554196916122998,
+        "mag_entropy": 5.784674167633057,
+        "mag_entropy_norm": 0.8230660750910184,
+        "normalized_singular_values": [
+          1.0,
+          0.458314448595047,
+          0.3568044900894165,
+          0.24241530895233154,
+          0.18777543306350708,
+          0.13973645865917206,
+          0.12143752723932266,
+          0.09680724143981934
+        ]
+      },
+      "exc_jump": {
+        "velocity_l2": 1.310827612876892,
+        "fro_norm": 0.8358235359191895,
+        "svd_entropy": 1.3876787424087524,
+        "svd_entropy_norm": 0.8622132806043067,
+        "mag_entropy": 5.054887771606445,
+        "mag_entropy_norm": 0.7707739113081984,
+        "normalized_singular_values": [
+          1.0,
+          0.8258344531059265,
+          0.3586427867412567,
+          0.18569473922252655,
+          0.1834634244441986
+        ]
+      },
+      "exc_drift": {
+        "velocity_l2": 3.035266160964966,
+        "fro_norm": 3.1392886638641357,
+        "svd_entropy": 0.0,
+        "svd_entropy_norm": 0.0,
+        "mag_entropy": 3.615774393081665,
+        "mag_entropy_norm": 0.7306425191716786,
+        "normalized_singular_values": [
+          1.0
+        ]
+      }
+    },
+    "top_features": {
+      "length": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.9811524748802185
+        },
+        {
+          "feature": "logfreq_sin_P=659611.76",
+          "group": "log_harmonic",
+          "period": 659611.756115293,
+          "weight_score": 0.9270172715187073
+        },
+        {
+          "feature": "pnt_ln_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.8995867371559143
+        },
+        {
+          "feature": "pnt_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.8564061522483826
+        },
+        {
+          "feature": "logfreq_cos_P=286988.94",
+          "group": "log_harmonic",
+          "period": 286988.9412849059,
+          "weight_score": 0.8418256044387817
+        }
+      ],
+      "d_0": [
+        {
+          "feature": "phase_col2_raw",
+          "group": "phase_clock",
+          "period": 144.0,
+          "weight_score": 0.9344741702079773
+        },
+        {
+          "feature": "phase_col0_raw",
+          "group": "phase_clock",
+          "period": 1.0,
+          "weight_score": 0.9344190359115601
+        },
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.9186041355133057
+        },
+        {
+          "feature": "phase_col5_raw",
+          "group": "phase_clock",
+          "period": 248832.0,
+          "weight_score": 0.9183067083358765
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.9032301902770996
+        }
+      ],
+      "d_1": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.3512224853038788
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.2285216748714447
+        },
+        {
+          "feature": "phase_col2_raw",
+          "group": "phase_clock",
+          "period": 144.0,
+          "weight_score": 0.18940669298171997
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.18316885828971863
+        },
+        {
+          "feature": "phase_col1_raw",
+          "group": "phase_clock",
+          "period": 12.0,
+          "weight_score": 0.169888436794281
+        }
+      ],
+      "d_2": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.1984032392501831
+        },
+        {
+          "feature": "pnt_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.1725836992263794
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.15971049666404724
+        },
+        {
+          "feature": "index_digit_col0",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.15187665820121765
+        },
+        {
+          "feature": "pnt_log12_n_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.14383530616760254
+        }
+      ],
+      "d_3": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.21956269443035126
+        },
+        {
+          "feature": "index_digit_col7",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.18722206354141235
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.1703394651412964
+        },
+        {
+          "feature": "index_digit_col2",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.13829195499420166
+        },
+        {
+          "feature": "wheel_sin_P=12",
+          "group": "wheel_harmonic",
+          "period": 12.0,
+          "weight_score": 0.13292185962200165
+        }
+      ],
+      "d_4": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.6800971627235413
+        },
+        {
+          "feature": "index_digit_col3",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.5337228775024414
+        },
+        {
+          "feature": "logfreq_sin_P=15591.36",
+          "group": "log_harmonic",
+          "period": 15591.355489926427,
+          "weight_score": 0.41573747992515564
+        },
+        {
+          "feature": "wheel_cos_P=2310",
+          "group": "wheel_harmonic",
+          "period": 2310.0,
+          "weight_score": 0.3968268632888794
+        },
+        {
+          "feature": "logfreq_cos_P=15591.36",
+          "group": "log_harmonic",
+          "period": 15591.355489926427,
+          "weight_score": 0.3945467472076416
+        }
+      ],
+      "d_5": [
+        {
+          "feature": "logfreq_sin_P=189301.28",
+          "group": "log_harmonic",
+          "period": 189301.2795466059,
+          "weight_score": 1.410690426826477
+        },
+        {
+          "feature": "logfreq_cos_P=189301.28",
+          "group": "log_harmonic",
+          "period": 189301.2795466059,
+          "weight_score": 1.3762224912643433
+        },
+        {
+          "feature": "logfreq_sin_P=82362.65",
+          "group": "log_harmonic",
+          "period": 82362.65241983134,
+          "weight_score": 1.2889772653579712
+        },
+        {
+          "feature": "logfreq_cos_P=82362.65",
+          "group": "log_harmonic",
+          "period": 82362.65241983134,
+          "weight_score": 1.238772988319397
+        },
+        {
+          "feature": "index_digit_col4",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.1347051858901978
+        }
+      ],
+      "d_6": [
+        {
+          "feature": "logfreq_sin_P=1000000.00",
+          "group": "log_harmonic",
+          "period": 1000000.0,
+          "weight_score": 1.7103397846221924
+        },
+        {
+          "feature": "logfreq_sin_P=659611.76",
+          "group": "log_harmonic",
+          "period": 659611.756115293,
+          "weight_score": 1.6613150835037231
+        },
+        {
+          "feature": "logfreq_cos_P=659611.76",
+          "group": "log_harmonic",
+          "period": 659611.756115293,
+          "weight_score": 1.6018455028533936
+        },
+        {
+          "feature": "phase_col7_cos",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 1.5906280279159546
+        },
+        {
+          "feature": "phase_col7_raw",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 1.584566593170166
+        }
+      ],
+      "d_7": [
+        {
+          "feature": "phase_col7_cos",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 1.0627673864364624
+        },
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.0437592267990112
+        },
+        {
+          "feature": "phase_col5_raw",
+          "group": "phase_clock",
+          "period": 248832.0,
+          "weight_score": 0.9802836179733276
+        },
+        {
+          "feature": "index_digit_col4",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.9250093102455139
+        },
+        {
+          "feature": "index_digit_col5",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.9113620519638062
+        }
+      ],
+      "wheel_slot": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.23452897369861603
+        },
+        {
+          "feature": "index_digit_col7",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.1672389656305313
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.16308310627937317
+        },
+        {
+          "feature": "logfreq_cos_P=105.77",
+          "group": "log_harmonic",
+          "period": 105.76562065778509,
+          "weight_score": 0.12838885188102722
+        },
+        {
+          "feature": "pnt_ln_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.10362496227025986
+        }
+      ],
+      "exc_jump": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.2890177369117737
+        },
+        {
+          "feature": "phase_col1_raw",
+          "group": "phase_clock",
+          "period": 12.0,
+          "weight_score": 0.215781107544899
+        },
+        {
+          "feature": "index_digit_col5",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.1850769966840744
+        },
+        {
+          "feature": "phase_col3_raw",
+          "group": "phase_clock",
+          "period": 1728.0,
+          "weight_score": 0.16663362085819244
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.16185635328292847
+        }
+      ],
+      "exc_drift": [
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.6654447913169861
+        },
+        {
+          "feature": "phase_col7_sin",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 0.6611078977584839
+        },
+        {
+          "feature": "phase_col5_raw",
+          "group": "phase_clock",
+          "period": 248832.0,
+          "weight_score": 0.6548870801925659
+        },
+        {
+          "feature": "phase_col3_raw",
+          "group": "phase_clock",
+          "period": 1728.0,
+          "weight_score": 0.6496691107749939
+        },
+        {
+          "feature": "logfreq_sin_P=435087.67",
+          "group": "log_harmonic",
+          "period": 435087.66880550166,
+          "weight_score": 0.6378929018974304
+        }
+      ]
+    }
+  },
+  {
+    "epoch": 10,
+    "train_loss": 3.6791012017957625,
+    "train": {
+      "n_samples": 50000,
+      "length_acc": 0.93212,
+      "per_digit_acc": [
+        0.25032,
+        0.08348,
+        0.0838,
+        0.1047,
+        0.14278,
+        0.48042,
+        1.0,
+        1.0
+      ],
+      "mean_digit_acc": 0.39318749999999997,
+      "exact_prime_acc": 4e-05,
+      "consec_dup_rate": 0.502230044600892,
+      "shared_prefix_dup_rate": 0.5037369207772795,
+      "num_shared_prefix_pairs": 14718,
+      "wheel_slot_acc": 0.12678,
+      "exc_jump_acc": 0.28686
+    },
+    "val": {
+      "n_samples": 100000,
+      "length_acc": 0.99783,
+      "per_digit_acc": [
+        0.25069,
+        0.08276,
+        0.09228,
+        0.07624,
+        0.07355,
+        0.13269,
+        0.85351,
+        1.0
+      ],
+      "mean_digit_acc": 0.320215,
+      "exact_prime_acc": 0.0,
+      "consec_dup_rate": 0.43652436524365246,
+      "shared_prefix_dup_rate": 0.43508568109207085,
+      "num_shared_prefix_pairs": 24101,
+      "wheel_slot_acc": 0.12768,
+      "exc_jump_acc": 0.33863
+    },
+    "ood": {
+      "n_samples": 100000,
+      "length_acc": 0.99753,
+      "per_digit_acc": [
+        0.24931,
+        0.0824,
+        0.08601,
+        0.07749,
+        0.07164,
+        0.14047,
+        0.87433,
+        1.0
+      ],
+      "mean_digit_acc": 0.32270625000000003,
+      "exact_prime_acc": 0.0,
+      "consec_dup_rate": 0.4375543755437554,
+      "shared_prefix_dup_rate": 0.4394297318579303,
+      "num_shared_prefix_pairs": 24129,
+      "wheel_slot_acc": 0.12366,
+      "exc_jump_acc": 0.33788
+    },
+    "spectral": {
+      "length": {
+        "velocity_l2": 1.2624770402908325,
+        "fro_norm": 5.240857124328613,
+        "svd_entropy": 1.7661681175231934,
+        "svd_entropy_norm": 0.8493473281756357,
+        "mag_entropy": 5.3592376708984375,
+        "mag_entropy_norm": 0.7625333056695189,
+        "normalized_singular_values": [
+          1.0,
+          0.6671391725540161,
+          0.5246527791023254,
+          0.3289949297904968,
+          0.2641168534755707,
+          0.14951017498970032,
+          0.07040294259786606,
+          0.06703279912471771
+        ]
+      },
+      "d_0": {
+        "velocity_l2": 0.7045254111289978,
+        "fro_norm": 4.313536643981934,
+        "svd_entropy": 1.476796269416809,
+        "svd_entropy_norm": 0.5943065384539905,
+        "mag_entropy": 5.5087690353393555,
+        "mag_entropy_norm": 0.7410567861194666,
+        "normalized_singular_values": [
+          1.0,
+          0.1318531334400177,
+          0.07763005793094635,
+          0.06862570345401764,
+          0.06116223335266113,
+          0.05390864983201027,
+          0.05039466544985771,
+          0.04245176911354065,
+          0.033118896186351776,
+          0.025660835206508636,
+          0.024025702849030495,
+          0.01161386538296938
+        ]
+      },
+      "d_1": {
+        "velocity_l2": 0.20994932949543,
+        "fro_norm": 0.876334547996521,
+        "svd_entropy": 2.0630626678466797,
+        "svd_entropy_norm": 0.8302374932364923,
+        "mag_entropy": 5.433497905731201,
+        "mag_entropy_norm": 0.730931079080895,
+        "normalized_singular_values": [
+          1.0,
+          0.6038306951522827,
+          0.32829228043556213,
+          0.23975113034248352,
+          0.21486243605613708,
+          0.20178410410881042,
+          0.12106268852949142,
+          0.1051160916686058,
+          0.0907033160328865,
+          0.06477850675582886,
+          0.06187121197581291,
+          0.056983303278684616
+        ]
+      },
+      "d_2": {
+        "velocity_l2": 0.1471618115901947,
+        "fro_norm": 0.6240390539169312,
+        "svd_entropy": 2.1820132732391357,
+        "svd_entropy_norm": 0.8781067383055593,
+        "mag_entropy": 6.0278167724609375,
+        "mag_entropy_norm": 0.8108807060272298,
+        "normalized_singular_values": [
+          1.0,
+          0.583410918712616,
+          0.4603470265865326,
+          0.34621214866638184,
+          0.3255697190761566,
+          0.231663316488266,
+          0.1699715256690979,
+          0.13991525769233704,
+          0.12201894074678421,
+          0.09697753936052322,
+          0.09277009963989258,
+          0.0887451246380806
+        ]
+      },
+      "d_3": {
+        "velocity_l2": 0.16210110485553741,
+        "fro_norm": 0.7011263966560364,
+        "svd_entropy": 2.2986292839050293,
+        "svd_entropy_norm": 0.9250364733424238,
+        "mag_entropy": 6.089948654174805,
+        "mag_entropy_norm": 0.8192388804729291,
+        "normalized_singular_values": [
+          1.0,
+          0.5926759243011475,
+          0.5056880712509155,
+          0.4504321217536926,
+          0.394023597240448,
+          0.2784167230129242,
+          0.24412325024604797,
+          0.20998378098011017,
+          0.20566080510616302,
+          0.1822340339422226,
+          0.15965931117534637,
+          0.13050782680511475
+        ]
+      },
+      "d_4": {
+        "velocity_l2": 0.43871963024139404,
+        "fro_norm": 1.873337745666504,
+        "svd_entropy": 2.355501413345337,
+        "svd_entropy_norm": 0.9479235018934399,
+        "mag_entropy": 5.1804656982421875,
+        "mag_entropy_norm": 0.6968923976143792,
+        "normalized_singular_values": [
+          1.0,
+          0.5451537370681763,
+          0.4173797070980072,
+          0.40817901492118835,
+          0.3678813874721527,
+          0.34618958830833435,
+          0.2966676652431488,
+          0.28684356808662415,
+          0.26872333884239197,
+          0.23658454418182373,
+          0.18783994019031525,
+          0.17234116792678833
+        ]
+      },
+      "d_5": {
+        "velocity_l2": 1.1623265743255615,
+        "fro_norm": 5.114743709564209,
+        "svd_entropy": 2.354950189590454,
+        "svd_entropy_norm": 0.9477016731358365,
+        "mag_entropy": 5.12471866607666,
+        "mag_entropy_norm": 0.689393133036891,
+        "normalized_singular_values": [
+          1.0,
+          0.9061465263366699,
+          0.8172898888587952,
+          0.6231722235679626,
+          0.5274171233177185,
+          0.4688141345977783,
+          0.4290941655635834,
+          0.38203826546669006,
+          0.33972054719924927,
+          0.27578020095825195,
+          0.20790345966815948,
+          0.16283932328224182
+        ]
+      },
+      "d_6": {
+        "velocity_l2": 2.341148853302002,
+        "fro_norm": 8.092005729675293,
+        "svd_entropy": 2.3993911743164062,
+        "svd_entropy_norm": 0.9655860410374411,
+        "mag_entropy": 5.2765984535217285,
+        "mag_entropy_norm": 0.7098244755815719,
+        "normalized_singular_values": [
+          1.0,
+          0.9409681558609009,
+          0.8410712480545044,
+          0.8080858588218689,
+          0.7357955574989319,
+          0.6579710841178894,
+          0.6300894021987915,
+          0.6096158027648926,
+          0.47542113065719604,
+          0.3122093975543976,
+          0.28518185019493103,
+          0.21715636551380157
+        ]
+      },
+      "d_7": {
+        "velocity_l2": 1.1061537265777588,
+        "fro_norm": 5.246250629425049,
+        "svd_entropy": 1.7901804447174072,
+        "svd_entropy_norm": 0.7204216081397409,
+        "mag_entropy": 5.451237201690674,
+        "mag_entropy_norm": 0.7333174244817309,
+        "normalized_singular_values": [
+          1.0,
+          0.6276697516441345,
+          0.34430670738220215,
+          0.2170162796974182,
+          0.08087871223688126,
+          0.07357808947563171,
+          0.06108406186103821,
+          0.049014292657375336,
+          0.04530580714344978,
+          0.038354165852069855,
+          0.03550497442483902,
+          0.021435268223285675
+        ]
+      },
+      "wheel_slot": {
+        "velocity_l2": 0.11598176509141922,
+        "fro_norm": 0.6237797141075134,
+        "svd_entropy": 1.6870486736297607,
+        "svd_entropy_norm": 0.8112989183946531,
+        "mag_entropy": 5.739064693450928,
+        "mag_entropy_norm": 0.8165765806416863,
+        "normalized_singular_values": [
+          1.0,
+          0.46796685457229614,
+          0.3466779291629791,
+          0.19879673421382904,
+          0.17281299829483032,
+          0.09273548424243927,
+          0.08563097566366196,
+          0.05807599425315857
+        ]
+      },
+      "exc_jump": {
+        "velocity_l2": 0.14108796417713165,
+        "fro_norm": 0.8503673076629639,
+        "svd_entropy": 1.3523446321487427,
+        "svd_entropy_norm": 0.8402589635181814,
+        "mag_entropy": 4.931344985961914,
+        "mag_entropy_norm": 0.7519359943439443,
+        "normalized_singular_values": [
+          1.0,
+          0.84236741065979,
+          0.3193839490413666,
+          0.1747255176305771,
+          0.14952611923217773
+        ]
+      },
+      "exc_drift": {
+        "velocity_l2": 1.7882094383239746,
+        "fro_norm": 4.879110336303711,
+        "svd_entropy": 0.0,
+        "svd_entropy_norm": 0.0,
+        "mag_entropy": 3.533137321472168,
+        "mag_entropy_norm": 0.7139439778320255,
+        "normalized_singular_values": [
+          1.0
+        ]
+      }
+    },
+    "top_features": {
+      "length": [
+        {
+          "feature": "pnt_ln_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 1.2777997255325317
+        },
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.252251148223877
+        },
+        {
+          "feature": "logfreq_sin_P=659611.76",
+          "group": "log_harmonic",
+          "period": 659611.756115293,
+          "weight_score": 1.246478796005249
+        },
+        {
+          "feature": "pnt_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 1.1813831329345703
+        },
+        {
+          "feature": "pnt_log12_n_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 1.1393837928771973
+        }
+      ],
+      "d_0": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.1066311597824097
+        },
+        {
+          "feature": "phase_col2_raw",
+          "group": "phase_clock",
+          "period": 144.0,
+          "weight_score": 1.1028026342391968
+        },
+        {
+          "feature": "phase_col0_raw",
+          "group": "phase_clock",
+          "period": 1.0,
+          "weight_score": 1.0996346473693848
+        },
+        {
+          "feature": "phase_col5_raw",
+          "group": "phase_clock",
+          "period": 248832.0,
+          "weight_score": 1.086668848991394
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 1.072197675704956
+        }
+      ],
+      "d_1": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.4536695182323456
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.21947303414344788
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.1831916868686676
+        },
+        {
+          "feature": "index_digit_col0",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.16444872319698334
+        },
+        {
+          "feature": "phase_col3_raw",
+          "group": "phase_clock",
+          "period": 1728.0,
+          "weight_score": 0.1599513590335846
+        }
+      ],
+      "d_2": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.22380535304546356
+        },
+        {
+          "feature": "pnt_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.16879408061504364
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.1597125232219696
+        },
+        {
+          "feature": "index_digit_col0",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.14670872688293457
+        },
+        {
+          "feature": "pnt_log12_n_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.1458217352628708
+        }
+      ],
+      "d_3": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.23668338358402252
+        },
+        {
+          "feature": "index_digit_col7",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.1872154027223587
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.17033036053180695
+        },
+        {
+          "feature": "index_digit_col2",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.14183089137077332
+        },
+        {
+          "feature": "wheel_sin_P=12",
+          "group": "wheel_harmonic",
+          "period": 12.0,
+          "weight_score": 0.13209612667560577
+        }
+      ],
+      "d_4": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.0165735483169556
+        },
+        {
+          "feature": "index_digit_col3",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.5611879229545593
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.45320042967796326
+        },
+        {
+          "feature": "logfreq_sin_P=15591.36",
+          "group": "log_harmonic",
+          "period": 15591.355489926427,
+          "weight_score": 0.4148638844490051
+        },
+        {
+          "feature": "wheel_cos_P=2310",
+          "group": "wheel_harmonic",
+          "period": 2310.0,
+          "weight_score": 0.3981444239616394
+        }
+      ],
+      "d_5": [
+        {
+          "feature": "logfreq_sin_P=189301.28",
+          "group": "log_harmonic",
+          "period": 189301.2795466059,
+          "weight_score": 1.806697130203247
+        },
+        {
+          "feature": "logfreq_cos_P=189301.28",
+          "group": "log_harmonic",
+          "period": 189301.2795466059,
+          "weight_score": 1.7966599464416504
+        },
+        {
+          "feature": "logfreq_sin_P=82362.65",
+          "group": "log_harmonic",
+          "period": 82362.65241983134,
+          "weight_score": 1.5887902975082397
+        },
+        {
+          "feature": "logfreq_cos_P=82362.65",
+          "group": "log_harmonic",
+          "period": 82362.65241983134,
+          "weight_score": 1.5351037979125977
+        },
+        {
+          "feature": "index_digit_col4",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.4445836544036865
+        }
+      ],
+      "d_6": [
+        {
+          "feature": "logfreq_sin_P=1000000.00",
+          "group": "log_harmonic",
+          "period": 1000000.0,
+          "weight_score": 2.376769542694092
+        },
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 2.3007888793945312
+        },
+        {
+          "feature": "logfreq_sin_P=659611.76",
+          "group": "log_harmonic",
+          "period": 659611.756115293,
+          "weight_score": 2.2452585697174072
+        },
+        {
+          "feature": "phase_col7_cos",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 2.2242491245269775
+        },
+        {
+          "feature": "logfreq_cos_P=659611.76",
+          "group": "log_harmonic",
+          "period": 659611.756115293,
+          "weight_score": 2.199108839035034
+        }
+      ],
+      "d_7": [
+        {
+          "feature": "phase_col7_cos",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 1.481007695198059
+        },
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.4129815101623535
+        },
+        {
+          "feature": "pnt_ln_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 1.2229065895080566
+        },
+        {
+          "feature": "phase_col5_raw",
+          "group": "phase_clock",
+          "period": 248832.0,
+          "weight_score": 1.12123441696167
+        },
+        {
+          "feature": "index_digit_col5",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.0740017890930176
+        }
+      ],
+      "wheel_slot": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.24635425209999084
+        },
+        {
+          "feature": "index_digit_col7",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.16723249852657318
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.16306781768798828
+        },
+        {
+          "feature": "logfreq_cos_P=105.77",
+          "group": "log_harmonic",
+          "period": 105.76562065778509,
+          "weight_score": 0.12831662595272064
+        },
+        {
+          "feature": "pnt_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.09466603398323059
+        }
+      ],
+      "exc_jump": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.36882174015045166
+        },
+        {
+          "feature": "phase_col1_raw",
+          "group": "phase_clock",
+          "period": 12.0,
+          "weight_score": 0.19638416171073914
+        },
+        {
+          "feature": "index_digit_col5",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.19277706742286682
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.16605211794376373
+        },
+        {
+          "feature": "phase_col3_raw",
+          "group": "phase_clock",
+          "period": 1728.0,
+          "weight_score": 0.15707793831825256
+        }
+      ],
+      "exc_drift": [
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 1.0091617107391357
+        },
+        {
+          "feature": "phase_col7_sin",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 1.004077434539795
+        },
+        {
+          "feature": "phase_col5_raw",
+          "group": "phase_clock",
+          "period": 248832.0,
+          "weight_score": 0.9984804391860962
+        },
+        {
+          "feature": "phase_col3_raw",
+          "group": "phase_clock",
+          "period": 1728.0,
+          "weight_score": 0.9931923747062683
+        },
+        {
+          "feature": "phase_col2_raw",
+          "group": "phase_clock",
+          "period": 144.0,
+          "weight_score": 0.9802157878875732
+        }
+      ]
+    }
+  },
+  {
+    "epoch": 15,
+    "train_loss": 3.5630289700723465,
+    "train": {
+      "n_samples": 50000,
+      "length_acc": 0.9371,
+      "per_digit_acc": [
+        0.24942,
+        0.08348,
+        0.0872,
+        0.09768,
+        0.14092,
+        0.47258,
+        1.0,
+        1.0
+      ],
+      "mean_digit_acc": 0.39141000000000004,
+      "exact_prime_acc": 0.0,
+      "consec_dup_rate": 0.4765295305906118,
+      "shared_prefix_dup_rate": 0.47221089821986684,
+      "num_shared_prefix_pairs": 14718,
+      "wheel_slot_acc": 0.12612,
+      "exc_jump_acc": 0.2885
+    },
+    "val": {
+      "n_samples": 100000,
+      "length_acc": 0.99838,
+      "per_digit_acc": [
+        0.2516,
+        0.08276,
+        0.09148,
+        0.07616,
+        0.07173,
+        0.13416,
+        0.87074,
+        1.0
+      ],
+      "mean_digit_acc": 0.32232875000000005,
+      "exact_prime_acc": 0.0,
+      "consec_dup_rate": 0.43715437154371545,
+      "shared_prefix_dup_rate": 0.43695282353429316,
+      "num_shared_prefix_pairs": 24101,
+      "wheel_slot_acc": 0.12744,
+      "exc_jump_acc": 0.3388
+    },
+    "ood": {
+      "n_samples": 100000,
+      "length_acc": 0.9983,
+      "per_digit_acc": [
+        0.24907,
+        0.0824,
+        0.08546,
+        0.07381,
+        0.07106,
+        0.13712,
+        0.89483,
+        1.0
+      ],
+      "mean_digit_acc": 0.32421875,
+      "exact_prime_acc": 0.0,
+      "consec_dup_rate": 0.43915439154391545,
+      "shared_prefix_dup_rate": 0.4438227858593394,
+      "num_shared_prefix_pairs": 24129,
+      "wheel_slot_acc": 0.12623,
+      "exc_jump_acc": 0.3381
+    },
+    "spectral": {
+      "length": {
+        "velocity_l2": 0.27076032757759094,
+        "fro_norm": 5.482150554656982,
+        "svd_entropy": 1.770212173461914,
+        "svd_entropy_norm": 0.8512921079915924,
+        "mag_entropy": 5.352315902709961,
+        "mag_entropy_norm": 0.7615484494078723,
+        "normalized_singular_values": [
+          1.0,
+          0.6741872429847717,
+          0.530206561088562,
+          0.33274397253990173,
+          0.264034628868103,
+          0.16051991283893585,
+          0.07142164558172226,
+          0.06558610498905182
+        ]
+      },
+      "d_0": {
+        "velocity_l2": 0.13991928100585938,
+        "fro_norm": 4.446089744567871,
+        "svd_entropy": 1.4525656700134277,
+        "svd_entropy_norm": 0.5845554279221529,
+        "mag_entropy": 5.508038520812988,
+        "mag_entropy_norm": 0.7409585150277489,
+        "normalized_singular_values": [
+          1.0,
+          0.1301366537809372,
+          0.07497285306453705,
+          0.06653313338756561,
+          0.05910729616880417,
+          0.0509861595928669,
+          0.04858088120818138,
+          0.040505290031433105,
+          0.031866054981946945,
+          0.024422062560915947,
+          0.02314729057252407,
+          0.01083128061145544
+        ]
+      },
+      "d_1": {
+        "velocity_l2": 0.05926961079239845,
+        "fro_norm": 0.8804077506065369,
+        "svd_entropy": 2.0397191047668457,
+        "svd_entropy_norm": 0.820843352381412,
+        "mag_entropy": 5.365245819091797,
+        "mag_entropy_norm": 0.7217495955867648,
+        "normalized_singular_values": [
+          1.0,
+          0.6019291877746582,
+          0.31314006447792053,
+          0.23291002213954926,
+          0.2062675952911377,
+          0.1969435065984726,
+          0.11049538105726242,
+          0.09821898490190506,
+          0.08693491667509079,
+          0.06053253263235092,
+          0.05652352422475815,
+          0.0513334684073925
+        ]
+      },
+      "d_2": {
+        "velocity_l2": 0.05276511609554291,
+        "fro_norm": 0.6235986948013306,
+        "svd_entropy": 2.1738879680633545,
+        "svd_entropy_norm": 0.874836874958188,
+        "mag_entropy": 6.007719039916992,
+        "mag_entropy_norm": 0.8081770963838121,
+        "normalized_singular_values": [
+          1.0,
+          0.5915133357048035,
+          0.457670122385025,
+          0.34778696298599243,
+          0.32152536511421204,
+          0.23307310044765472,
+          0.16657450795173645,
+          0.14009839296340942,
+          0.115692637860775,
+          0.0946769043803215,
+          0.08897475153207779,
+          0.0840635746717453
+        ]
+      },
+      "d_3": {
+        "velocity_l2": 0.05027618259191513,
+        "fro_norm": 0.7026371359825134,
+        "svd_entropy": 2.296222448348999,
+        "svd_entropy_norm": 0.9240678914617985,
+        "mag_entropy": 6.07680082321167,
+        "mag_entropy_norm": 0.8174701932588749,
+        "normalized_singular_values": [
+          1.0,
+          0.604692816734314,
+          0.5099812746047974,
+          0.44695109128952026,
+          0.3922813832759857,
+          0.2727360129356384,
+          0.24435611069202423,
+          0.21115414798259735,
+          0.202652245759964,
+          0.1768171489238739,
+          0.15954887866973877,
+          0.13291765749454498
+        ]
+      },
+      "d_4": {
+        "velocity_l2": 0.09645198285579681,
+        "fro_norm": 1.9227713346481323,
+        "svd_entropy": 2.3470280170440674,
+        "svd_entropy_norm": 0.9445135563721494,
+        "mag_entropy": 5.108643054962158,
+        "mag_entropy_norm": 0.6872305917085113,
+        "normalized_singular_values": [
+          1.0,
+          0.5290395617485046,
+          0.4001484811306,
+          0.39333122968673706,
+          0.3515177369117737,
+          0.3299206793308258,
+          0.2837083339691162,
+          0.27435800433158875,
+          0.2576152980327606,
+          0.22545704245567322,
+          0.18017320334911346,
+          0.16700313985347748
+        ]
+      },
+      "d_5": {
+        "velocity_l2": 0.21413554251194,
+        "fro_norm": 5.276862621307373,
+        "svd_entropy": 2.3492748737335205,
+        "svd_entropy_norm": 0.9454177580207888,
+        "mag_entropy": 5.097870349884033,
+        "mag_entropy_norm": 0.685781413833782,
+        "normalized_singular_values": [
+          1.0,
+          0.8972838521003723,
+          0.8102972507476807,
+          0.6135520935058594,
+          0.5152590274810791,
+          0.4549601972103119,
+          0.4148085415363312,
+          0.3694559931755066,
+          0.32811087369918823,
+          0.2688170373439789,
+          0.20065422356128693,
+          0.1567094624042511
+        ]
+      },
+      "d_6": {
+        "velocity_l2": 0.47864434123039246,
+        "fro_norm": 8.527958869934082,
+        "svd_entropy": 2.399005651473999,
+        "svd_entropy_norm": 0.9654308952324909,
+        "mag_entropy": 5.266425132751465,
+        "mag_entropy_norm": 0.7084559287527231,
+        "normalized_singular_values": [
+          1.0,
+          0.939276933670044,
+          0.8358160257339478,
+          0.8051523566246033,
+          0.7342113852500916,
+          0.6574485301971436,
+          0.6311264634132385,
+          0.6073336005210876,
+          0.4705077111721039,
+          0.3151529133319855,
+          0.2838079631328583,
+          0.21347811818122864
+        ]
+      },
+      "d_7": {
+        "velocity_l2": 0.23676086962223053,
+        "fro_norm": 5.446991443634033,
+        "svd_entropy": 1.7813743352890015,
+        "svd_entropy_norm": 0.7168777690063244,
+        "mag_entropy": 5.428210735321045,
+        "mag_entropy_norm": 0.7302198324327452,
+        "normalized_singular_values": [
+          1.0,
+          0.6471481323242188,
+          0.35193732380867004,
+          0.2201855331659317,
+          0.07907844334840775,
+          0.07193521410226822,
+          0.059508100152015686,
+          0.04812971502542496,
+          0.044183019548654556,
+          0.03759930655360222,
+          0.03456592932343483,
+          0.020886342972517014
+        ]
+      },
+      "wheel_slot": {
+        "velocity_l2": 0.037203676998615265,
+        "fro_norm": 0.621644139289856,
+        "svd_entropy": 1.6701782941818237,
+        "svd_entropy_norm": 0.8031859808055019,
+        "mag_entropy": 5.738755226135254,
+        "mag_entropy_norm": 0.8165325484211152,
+        "normalized_singular_values": [
+          1.0,
+          0.4660501778125763,
+          0.3459685146808624,
+          0.19117161631584167,
+          0.17052558064460754,
+          0.087148517370224,
+          0.07996216416358948,
+          0.051721785217523575
+        ]
+      },
+      "exc_jump": {
+        "velocity_l2": 0.04023745656013489,
+        "fro_norm": 0.8549840450286865,
+        "svd_entropy": 1.3431276082992554,
+        "svd_entropy_norm": 0.8345321046078258,
+        "mag_entropy": 4.882380485534668,
+        "mag_entropy_norm": 0.74446984252915,
+        "normalized_singular_values": [
+          1.0,
+          0.8399754762649536,
+          0.30822664499282837,
+          0.1710192859172821,
+          0.14239180088043213
+        ]
+      },
+      "exc_drift": {
+        "velocity_l2": 0.38556107878685,
+        "fro_norm": 5.232453346252441,
+        "svd_entropy": 0.0,
+        "svd_entropy_norm": 0.0,
+        "mag_entropy": 3.514535427093506,
+        "mag_entropy_norm": 0.7101850776649695,
+        "normalized_singular_values": [
+          1.0
+        ]
+      }
+    },
+    "top_features": {
+      "length": [
+        {
+          "feature": "pnt_ln_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 1.362501621246338
+        },
+        {
+          "feature": "logfreq_sin_P=659611.76",
+          "group": "log_harmonic",
+          "period": 659611.756115293,
+          "weight_score": 1.310802698135376
+        },
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.309494972229004
+        },
+        {
+          "feature": "pnt_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 1.2529493570327759
+        },
+        {
+          "feature": "pnt_log12_n_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 1.2127240896224976
+        }
+      ],
+      "d_0": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.1438127756118774
+        },
+        {
+          "feature": "phase_col2_raw",
+          "group": "phase_clock",
+          "period": 144.0,
+          "weight_score": 1.1355856657028198
+        },
+        {
+          "feature": "phase_col0_raw",
+          "group": "phase_clock",
+          "period": 1.0,
+          "weight_score": 1.1318532228469849
+        },
+        {
+          "feature": "phase_col5_raw",
+          "group": "phase_clock",
+          "period": 248832.0,
+          "weight_score": 1.1194920539855957
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 1.1051514148712158
+        }
+      ],
+      "d_1": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.4744095802307129
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.21836352348327637
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.183196023106575
+        },
+        {
+          "feature": "index_digit_col0",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.1660567671060562
+        },
+        {
+          "feature": "index_digit_col1",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.15835346281528473
+        }
+      ],
+      "d_2": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.2272312194108963
+        },
+        {
+          "feature": "pnt_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.1684756577014923
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.15971001982688904
+        },
+        {
+          "feature": "index_digit_col0",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.14631614089012146
+        },
+        {
+          "feature": "pnt_log12_n_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.1462344527244568
+        }
+      ],
+      "d_3": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.24060185253620148
+        },
+        {
+          "feature": "index_digit_col7",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.18721331655979156
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.17032794654369354
+        },
+        {
+          "feature": "index_digit_col2",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.1415010690689087
+        },
+        {
+          "feature": "wheel_sin_P=12",
+          "group": "wheel_harmonic",
+          "period": 12.0,
+          "weight_score": 0.13212396204471588
+        }
+      ],
+      "d_4": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.0843231678009033
+        },
+        {
+          "feature": "index_digit_col3",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.5604930520057678
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.462129682302475
+        },
+        {
+          "feature": "logfreq_sin_P=15591.36",
+          "group": "log_harmonic",
+          "period": 15591.355489926427,
+          "weight_score": 0.414544016122818
+        },
+        {
+          "feature": "wheel_cos_P=2310",
+          "group": "wheel_harmonic",
+          "period": 2310.0,
+          "weight_score": 0.39953336119651794
+        }
+      ],
+      "d_5": [
+        {
+          "feature": "logfreq_sin_P=189301.28",
+          "group": "log_harmonic",
+          "period": 189301.2795466059,
+          "weight_score": 1.872636318206787
+        },
+        {
+          "feature": "logfreq_cos_P=189301.28",
+          "group": "log_harmonic",
+          "period": 189301.2795466059,
+          "weight_score": 1.869415521621704
+        },
+        {
+          "feature": "logfreq_sin_P=82362.65",
+          "group": "log_harmonic",
+          "period": 82362.65241983134,
+          "weight_score": 1.6318254470825195
+        },
+        {
+          "feature": "logfreq_cos_P=82362.65",
+          "group": "log_harmonic",
+          "period": 82362.65241983134,
+          "weight_score": 1.5767993927001953
+        },
+        {
+          "feature": "index_digit_col4",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.4951738119125366
+        }
+      ],
+      "d_6": [
+        {
+          "feature": "logfreq_sin_P=1000000.00",
+          "group": "log_harmonic",
+          "period": 1000000.0,
+          "weight_score": 2.5120975971221924
+        },
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 2.459418535232544
+        },
+        {
+          "feature": "logfreq_sin_P=659611.76",
+          "group": "log_harmonic",
+          "period": 659611.756115293,
+          "weight_score": 2.3623104095458984
+        },
+        {
+          "feature": "phase_col7_cos",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 2.3530290126800537
+        },
+        {
+          "feature": "logfreq_cos_P=659611.76",
+          "group": "log_harmonic",
+          "period": 659611.756115293,
+          "weight_score": 2.3180394172668457
+        }
+      ],
+      "d_7": [
+        {
+          "feature": "phase_col7_cos",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 1.5748234987258911
+        },
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 1.490173101425171
+        },
+        {
+          "feature": "pnt_ln_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 1.298067569732666
+        },
+        {
+          "feature": "phase_col5_raw",
+          "group": "phase_clock",
+          "period": 248832.0,
+          "weight_score": 1.1472370624542236
+        },
+        {
+          "feature": "pnt_log12_n_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 1.1264512538909912
+        }
+      ],
+      "wheel_slot": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.24523520469665527
+        },
+        {
+          "feature": "index_digit_col7",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.1672305464744568
+        },
+        {
+          "feature": "wheel_sin_P=2",
+          "group": "wheel_harmonic",
+          "period": 2.0,
+          "weight_score": 0.16306574642658234
+        },
+        {
+          "feature": "logfreq_cos_P=105.77",
+          "group": "log_harmonic",
+          "period": 105.76562065778509,
+          "weight_score": 0.12825162708759308
+        },
+        {
+          "feature": "pnt_ln_n",
+          "group": "pnt_scale",
+          "period": null,
+          "weight_score": 0.09461280703544617
+        }
+      ],
+      "exc_jump": [
+        {
+          "feature": "index_digit_col6",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.3886531889438629
+        },
+        {
+          "feature": "index_digit_col5",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.19513429701328278
+        },
+        {
+          "feature": "phase_col1_raw",
+          "group": "phase_clock",
+          "period": 12.0,
+          "weight_score": 0.19073210656642914
+        },
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 0.16682593524456024
+        },
+        {
+          "feature": "index_digit_col0",
+          "group": "index_digits",
+          "period": null,
+          "weight_score": 0.15524262189865112
+        }
+      ],
+      "exc_drift": [
+        {
+          "feature": "phase_col6_raw",
+          "group": "phase_clock",
+          "period": 2985984.0,
+          "weight_score": 1.0845845937728882
+        },
+        {
+          "feature": "phase_col7_sin",
+          "group": "phase_clock",
+          "period": 35831808.0,
+          "weight_score": 1.077998399734497
+        },
+        {
+          "feature": "phase_col5_raw",
+          "group": "phase_clock",
+          "period": 248832.0,
+          "weight_score": 1.0738056898117065
+        },
+        {
+          "feature": "phase_col3_raw",
+          "group": "phase_clock",
+          "period": 1728.0,
+          "weight_score": 1.0684738159179688
+        },
+        {
+          "feature": "phase_col2_raw",
+          "group": "phase_clock",
+          "period": 144.0,
+          "weight_score": 1.055506944656372
+        }
+      ]
+    }
+  }
+]
