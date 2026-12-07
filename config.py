@@ -55,6 +55,7 @@ class ExperimentConfig:
     max_eval_samples: int = 100_000  # Cap per-split eval rows when streaming huge datasets (0 = full)
     output_dir: str = "outputs"
     run_name: Optional[str] = None
+    resume: Optional[str] = None  # Path to last_model.pt / best_model.pt to resume training
     seed: int = 42
     num_workers: int = 0
     device: str = "auto"
@@ -240,6 +241,7 @@ def parse_args() -> ExperimentConfig:
     )
     parser.add_argument("--output_dir", type=str, default="outputs", help="Root output directory")
     parser.add_argument("--run_name", type=str, default=None, help="Optional run subdirectory name")
+    parser.add_argument("--resume", type=str, default=None, help="Checkpoint path to resume training from")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     parser.add_argument("--num_workers", type=int, default=0, help="DataLoader worker processes")
     parser.add_argument("--device", type=str, default="auto", help="'auto', 'cpu', or 'cuda'")

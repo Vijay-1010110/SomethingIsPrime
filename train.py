@@ -204,19 +204,23 @@ def save_checkpoint(
     data: PrimeExperimentData,
     epoch: int,
     val_mean_digit_acc: float,
+    optimizer: torch.optim.Optimizer | None = None,
+    scheduler: torch.optim.lr_scheduler.LRScheduler | None = None,
 ) -> None:
-    torch.save(
-        {
-            "epoch": epoch,
-            "val_mean_digit_acc": val_mean_digit_acc,
-            "model_state_dict": model.state_dict(),
-            "config": config.to_dict(),
-            "d_max": data.d_max,
-            "pnt_mean": data.encoder.pnt_mean.tolist(),
-            "pnt_std": data.encoder.pnt_std.tolist(),
-        },
-        path,
-    )
+    payload = {
+        "epoch": epoch,
+        "val_mean_digit_acc": val_mean_digit_acc,
+        "model_state_dict": model.state_dict(),
+        "config": config.to_dict(),
+        "d_max": data.d_max,
+        "pnt_mean": data.encoder.pnt_mean.tolist(),
+        "pnt_std": data.encoder.pnt_std.tolist(),
+    }
+    if optimizer is not None:
+        payload["optimizer_state_dict"] = optimizer.state_dict()
+    if scheduler is not None:
+        payload["scheduler_state_dict"] = scheduler.state_dict()
+    torch.save(payload, path)
 
 
 def run_experiment(config: ExperimentConfig) -> dict:
@@ -313,10 +317,25 @@ def run_experiment(config: ExperimentConfig) -> dict:
     )
 
     best_val_acc = -1.0
+    start_epoch = 1
+    if config.resume:
+        ckpt_path = Path(config.resume)
+        if not ckpt_path.exists():
+            raise FileNotFoundError(f"Resume checkpoint not found: {ckpt_path}")
+        ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+        model.load_state_dict(ckpt["model_state_dict"])
+        if "optimizer_state_dict" in ckpt:
+            optimizer.load_state_dict(ckpt["optimizer_state_dict"])
+        if "scheduler_state_dict" in ckpt:
+            scheduler.load_state_dict(ckpt["scheduler_state_dict"])
+        start_epoch = int(ckpt["epoch"]) + 1
+        best_val_acc = float(ckpt.get("val_mean_digit_acc", -1.0))
+        print(f"Resumed from {ckpt_path} (completed epoch {ckpt['epoch']}, starting at epoch {start_epoch})")
+
     last_snapshot = None
     total_train_batches = data.train.num_batches(config.batch_size)
 
-    for epoch in range(1, config.epochs + 1):
+    for epoch in range(start_epoch, config.epochs + 1):
         model.train()
         running_loss = 0.0
         running_batches = 0
@@ -401,7 +420,19 @@ def run_experiment(config: ExperimentConfig) -> dict:
                     data,
                     epoch,
                     best_val_acc,
+                    optimizer=optimizer,
+                    scheduler=scheduler,
                 )
+            save_checkpoint(
+                run_dir / "last_model.pt",
+                model,
+                config,
+                data,
+                epoch,
+                best_val_acc,
+                optimizer=optimizer,
+                scheduler=scheduler,
+            )
 
     save_checkpoint(
         run_dir / "last_model.pt",
@@ -410,6 +441,8 @@ def run_experiment(config: ExperimentConfig) -> dict:
         data,
         config.epochs,
         best_val_acc,
+        optimizer=optimizer,
+        scheduler=scheduler,
     )
 
     samples = sample_ood_predictions(model, data, device, count=8)
